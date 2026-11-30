@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BRIMA - Reportes de cobro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Poppins',sans-serif; }
+        body { background:#f0f4f8; color:#2c3e50; padding:20px; min-height:100vh; }
+        .container { max-width:1100px; margin:0 auto; }
+        .nav { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+        .nav a { padding:6px 14px; border-radius:6px; text-decoration:none; font-size:13px; font-weight:500; color:white; }
+        h1 { font-size:1.5rem; color:#1a237e; margin-bottom:16px; }
+        .card { background:white; border-radius:12px; padding:20px; box-shadow:0 4px 16px rgba(0,0,0,.06); margin-bottom:20px; }
+        .filtros { display:flex; flex-wrap:wrap; gap:12px; align-items:end; }
+        .filtros label { font-size:12px; color:#546e7a; display:block; margin-bottom:4px; }
+        .filtros input, .filtros select { padding:8px 10px; border:1px solid #ced4da; border-radius:6px; font-size:14px; }
+        .btn { border:none; border-radius:8px; padding:10px 16px; cursor:pointer; font-weight:500; color:white; background:#1565c0; }
+        .btn:hover { opacity:.92; }
+        .btn-sm { padding:6px 12px; font-size:12px; background:#607d8b; }
+        .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; margin-top:16px; }
+        .stat { background:#f8f9fa; border-radius:10px; padding:14px; border-left:4px solid #1565c0; }
+        .stat.green { border-left-color:#27ae60; }
+        .stat.orange { border-left-color:#e67e22; }
+        .stat.red { border-left-color:#e74c3c; }
+        .stat .lbl { font-size:11px; color:#78909c; text-transform:uppercase; }
+        .stat .val { font-size:1.35rem; font-weight:700; margin-top:4px; }
+        table { width:100%; border-collapse:collapse; font-size:13px; }
+        th, td { padding:8px 10px; text-align:left; border-bottom:1px solid #ecf0f1; }
+        th { background:#f8f9fa; color:#546e7a; }
+        .mod-title { font-size:1rem; margin:16px 0 8px; font-weight:600; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="nav">
+        <a href="index.html" style="background:#546e7a;"><i class="fa-solid fa-house"></i> Inicio</a>
+        <a href="fisio.html" style="background:#2e7d32;">Fisio</a>
+        <a href="medicina.html" style="background:#1565c0;">Medicina</a>
+        <a href="nutricion.html" style="background:#e65100;">Nutrición</a>
+        <a href="calendario.html" style="background:#00897b;"><i class="fa-solid fa-calendar"></i> Calendario</a>
+        <a href="reportes.html" style="background:#6a1b9a;"><i class="fa-solid fa-chart-line"></i> Reportes</a>
+    </div>
+    <h1><i class="fa-solid fa-chart-line"></i> Reportes de cobro</h1>
+
+    <div class="card">
+        <div class="filtros">
+            <div>
+                <label>Desde</label>
+                <input type="date" id="desde">
+            </div>
+            <div>
+                <label>Hasta</label>
+                <input type="date" id="hasta">
+            </div>
+            <div>
+                <label>Área</label>
+                <select id="area">
+                    <option value="todas">Todas</option>
+                    <option value="fisioterapia">Fisioterapia</option>
+                    <option value="medicina">Medicina</option>
+                    <option value="nutricion">Nutrición</option>
+                </select>
+            </div>
+            <button class="btn" onclick="cargar()"><i class="fa-solid fa-search"></i> Consultar</button>
+            <button class="btn btn-sm" onclick="setMesActual()">Mes actual</button>
+            <button class="btn btn-sm" onclick="setMesAnterior()">Mes anterior</button>
+            <button class="btn btn-sm" onclick="setHoy()">Hoy</button>
+        </div>
+    </div>
+
+    <div class="card" id="resumenCard">
+        <h2 style="font-size:1.05rem; margin-bottom:8px;">Totales del periodo</h2>
+        <div class="grid" id="totalesGrid">
+            <div class="stat"><div class="lbl">Citas</div><div class="val" id="t_citas">—</div></div>
+            <div class="stat orange"><div class="lbl">Pendientes</div><div class="val" id="t_pend">—</div></div>
+            <div class="stat green"><div class="lbl">Cobrado ($)</div><div class="val" id="t_cobrado">—</div></div>
+            <div class="stat"><div class="lbl">Por cobrar ($)</div><div class="val" id="t_por">—</div></div>
+            <div class="stat red"><div class="lbl">Pendiente cobro ($)</div><div class="val" id="t_pc">—</div></div>
+        </div>
+        <div id="modulosDetalle"></div>
+    </div>
+
+    <div class="card">
+        <h2 style="font-size:1.05rem; margin-bottom:12px;">Detalle de registros</h2>
+        <div style="overflow-x:auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Fecha</th><th>Hora</th><th>Módulo</th><th>Paciente</th>
+                        <th>Por pagar</th><th>Pagó</th><th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody id="tbodyDetalle">
+                    <tr><td colspan="7" style="text-align:center;color:#7f8c8d;">Selecciona un periodo y consulta</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<script>
+function setMesActual() {
+    const d = new Date();
+    document.getElementById('desde').value = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-01';
+    document.getElementById('hasta').value = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(new Date(d.getFullYear(), d.getMonth()+1, 0).getDate()).padStart(2,'0');
+    cargar();
+}
+function setMesAnterior() {
+    const d = new Date();
+    d.setMonth(d.getMonth()-1);
+    document.getElementById('desde').value = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-01';
+    document.getElementById('hasta').value = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(new Date(d.getFullYear(), d.getMonth()+1, 0).getDate()).padStart(2,'0');
+    cargar();
+}
+function setHoy() {
+    const hoy = new Date().toISOString().slice(0,10);
+    document.getElementById('desde').value = hoy;
+    document.getElementById('hasta').value = hoy;
+    cargar();
+}
+function money(n) { return '$' + Number(n||0).toFixed(2); }
+
+function cargar() {
+    const desde = document.getElementById('desde').value;
+    const hasta = document.getElementById('hasta').value;
+    const area = document.getElementById('area').value;
+    if (!desde || !hasta) { alert('Indica desde y hasta'); return; }
+    fetch(`backend/reportes.php?action=resumen&desde=${desde}&hasta=${hasta}&area=${area}`)
+        .then(r => r.json())
+        .then(res => {
+            if (res.status !== 'success') { alert(res.message || 'Error'); return; }
+            const t = res.total;
+            document.getElementById('t_citas').textContent = t.citas;
+            document.getElementById('t_pend').textContent = t.pendientes;
+            document.getElementById('t_cobrado').textContent = money(t.cobrado);
+            document.getElementById('t_por').textContent = money(t.por_cobrar);
+            document.getElementById('t_pc').textContent = money(t.pendiente_cobro);
+
+            const labels = { fisioterapia: 'Fisioterapia', medicina: 'Medicina', nutricion: 'Nutrición' };
+            let html = '';
+            for (const [k, m] of Object.entries(res.modulos || {})) {
+                html += `<div class="mod-title">${labels[k]||k}</div>
+                <div class="grid">
+                    <div class="stat"><div class="lbl">Citas</div><div class="val">${m.citas}</div></div>
+                    <div class="stat orange"><div class="lbl">Pendientes</div><div class="val">${m.pendientes}</div></div>
+                    <div class="stat green"><div class="lbl">Cobrado</div><div class="val">${money(m.cobrado)}</div></div>
+                    <div class="stat"><div class="lbl">Por cobrar</div><div class="val">${money(m.por_cobrar)}</div></div>
+                </div>`;
+            }
+            document.getElementById('modulosDetalle').innerHTML = html;
+
+            const tb = document.getElementById('tbodyDetalle');
+            if (!res.detalle.length) {
+                tb.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#7f8c8d;">Sin registros en este periodo</td></tr>';
+                return;
+            }
+            tb.innerHTML = res.detalle.map(d => `<tr>
+                <td>${d.fecha||''}</td>
+                <td>${(d.hora||'').toString().slice(0,5)}</td>
+                <td>${d.modulo||''}</td>
+                <td>${d.nombre||''}</td>
+                <td>${money(d.precio_pagar)}</td>
+                <td>${money(d.pago)}</td>
+                <td>${d.asistio||''}</td>
+            </tr>`).join('');
+        })
+        .catch(e => alert('Error de red: ' + e));
+}
+document.addEventListener('DOMContentLoaded', setMesActual);
+</script>
+</body>
+</html>

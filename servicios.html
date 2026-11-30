@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BRIMA - Gestión de Servicios de Fisioterapia</title>
+    <!-- Google Fonts & FontAwesome para iconos (servicios.html)->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <-- Archivo CSS externo en la carpeta styles -->
+    <link rel="stylesheet" href="styles/fisiostyles.css">
+    <style>
+        /* Estilos específicos para distinguir visualmente los colores de los servicios */
+        .badge-rojo { background-color: #e74c3c; color: white; padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; text-transform: uppercase; }
+        .badge-rosa { background-color: #e84393; color: white; padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; text-transform: uppercase; }
+        .badge-azul { background-color: #3498db; color: white; padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; text-transform: uppercase; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Encabezado -->
+        <header>
+            <h1><i class="fa-solid fa-hand-holding-medical"></i> Catálogo de Servicios - Fisioterapia</h1>
+            <div>
+                <a href="fisio.html" class="btn" style="background-color: #7f8c8d; margin-right: 10px; text-decoration: none; display: inline-block;"><i class="fa-solid fa-arrow-left"></i> Volver a Pacientes</a>
+                <button class="btn" onclick="abrirModalServicio()"><i class="fa-solid fa-plus"></i> Nuevo Servicio</button>
+            </div>
+        </header>
+
+        <!-- Barra de Búsqueda -->
+        <div class="controls-card">
+            <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="inputBuscarServicio" placeholder="Buscar servicio por nombre o color..." onkeyup="buscarServicios()">
+            </div>
+        </div>
+
+        <!-- Tabla de Servicios -->
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre del Servicio / Terapia</th>
+                        <th>Categoría (Color)</th>
+                        <th>Precio Unitario</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaServiciosBody">
+                    <!-- Contenido cargado dinámicamente -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Modal para Registrar / Modificar Servicio -->
+    <div class="modal" id="modalServicio">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTituloServicio">Registrar Servicio</h2>
+                <button class="close-modal" onclick="cerrarModalServicio()">&times;</button>
+            </div>
+            <form id="formServicio">
+                <input type="hidden" id="servicioId" name="id">
+                <div class="form-grid">
+                    <div class="form-group full-width">
+                        <label>Nombre del Servicio *</label>
+                        <input type="text" id="fisioterapia" name="fisioterapia" required placeholder="Ej: Valoración funcional, Termoterapia, etc.">
+                    </div>
+                    
+                    <!-- Selector de Color / Categoría de la Terapia -->
+                    <div class="form-group full-width">
+                        <label>Categoría / Color del Servicio *</label>
+                        <select id="color" name="color" required style="padding: 10px; border-radius: 6px; border: 1px solid #ced4da; width: 100%;">
+                            <option value="rojo">🔴 Rojo (Valoraciones / Diagnósticos)</option>
+                            <option value="rosa" selected>🌸 Rosa (Modalidades / Terapias de apoyo)</option>
+                            <option value="azul">🔵 Azul (Tratamientos especializados / Patologías)</option>
+                        </select>
+                        <small style="color: #7f8c8d; display: block; margin-top: 4px;">El color define las reglas de exclusividad y descuentos automáticos al agregarlo a un paciente.</small>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label>Precio Unitario ($) *</label>
+                        <input type="number" step="0.01" id="precio" name="precio" required value="0.00">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-danger" onclick="cerrarModalServicio()">Cancelar</button>
+                    <button type="submit" class="btn">Guardar Servicio</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const modalServicio = document.getElementById('modalServicio');
+
+        document.addEventListener("DOMContentLoaded", function() {
+            cargarServicios();
+        });
+
+        // 1. Cargar y listar servicios en la tabla con sus insignias de color
+        function cargarServicios() {
+            fetch('backend/servicios.php?action=listar')
+                .then(response => response.json())
+                .then(resultado => {
+                    if(resultado.status === 'success') {
+                        let tbody = document.getElementById('tablaServiciosBody');
+                        tbody.innerHTML = '';
+
+                        if(resultado.data.length === 0) {
+                            tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: #7f8c8d; padding: 20px;">No hay servicios registrados en el catálogo</td></tr>`;
+                            return;
+                        }
+
+                        resultado.data.forEach(s => {
+                            let colorClase = s.color || 'rosa';
+                            let badgeColor = colorClase === 'rojo' ? 'badge-rojo' : (colorClase === 'azul' ? 'badge-azul' : 'badge-rosa');
+                            let etiquetaColorText = colorClase.toUpperCase();
+
+                            let tr = document.createElement('tr');
+                            tr.innerHTML = `
+                                <td>${s.id}</td>
+                                <td><strong>${s.fisioterapia}</strong></td>
+                                <td><span class="${badgeColor}">${etiquetaColorText}</span></td>
+                                <td>$${parseFloat(s.precio).toFixed(2)}</td>
+                                <td>
+                                    <div class="actions-cell">
+                                        <button class="btn-icon btn-warning" onclick="editarServicio(${s.id})" title="Modificar"><i class="fa-solid fa-pen"></i></button>
+                                        <button class="btn-icon btn-danger" onclick="eliminarServicio(${s.id})" title="Eliminar"><i class="fa-solid fa-trash"></i></button>
+                                    </div>
+                                </td>
+                            `;
+                            tbody.appendChild(tr);
+                        });
+                    }
+                })
+                .catch(error => console.error('Error al cargar servicios:', error));
+        }
+
+        function abrirModalServicio() {
+            document.getElementById('modalTituloServicio').innerText = 'Registrar Nuevo Servicio';
+            document.getElementById('formServicio').reset();
+            document.getElementById('servicioId').value = '';
+            document.getElementById('color').value = 'rosa';
+            modalServicio.style.display = 'flex';
+        }
+
+        function cerrarModalServicio() {
+            modalServicio.style.display = 'none';
+        }
+
+        // 2. Guardar o actualizar servicio vía POST
+        document.getElementById('formServicio').addEventListener('submit', function(e) {
+            e.preventDefault();
+            let formData = new FormData(this);
+
+            fetch('backend/servicios.php', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(resultado => {
+                if(resultado.status === 'success') {
+                    cerrarModalServicio();
+                    cargarServicios();
+                } else {
+                    alert('Error: ' + resultado.message);
+                }
+            })
+            .catch(error => console.error('Error al guardar:', error));
+        });
+
+        // 3. Obtener datos para edición
+        function editarServicio(id) {
+            document.getElementById('modalTituloServicio').innerText = 'Modificar Servicio';
+            
+            fetch(`backend/servicios.php?action=obtener&id=${id}`)
+                .then(response => response.json())
+                .then(resultado => {
+                    if(resultado.status === 'success') {
+                        let s = resultado.data;
+                        document.getElementById('servicioId').value = s.id;
+                        document.getElementById('fisioterapia').value = s.fisioterapia;
+                        document.getElementById('precio').value = s.precio;
+                        document.getElementById('color').value = s.color || 'rosa';
+                        
+                        modalServicio.style.display = 'flex';
+                    } else {
+                        alert('Error: ' + resultado.message);
+                    }
+                })
+                .catch(error => console.error('Error al obtener el servicio:', error));
+        }
+
+        // 4. Eliminar servicio
+        function eliminarServicio(id) {
+            if(confirm('¿Estás seguro de eliminar este servicio del catálogo?')) {
+                fetch(`backend/servicios.php?action=eliminar&id=${id}`, {
+                    method: 'DELETE'
+                })
+                .then(response => response.json())
+                .then(resultado => {
+                    if(resultado.status === 'success') {
+                        cargarServicios();
+                    } else {
+                        alert(resultado.message);
+                    }
+                })
+                .catch(error => console.error('Error al eliminar:', error));
+            }
+        }
+
+        // 5. Búsqueda en tiempo real
+        function buscarServicios() {
+            let filtro = document.getElementById('inputBuscarServicio').value.toLowerCase();
+            let filas = document.querySelectorAll('#tablaServiciosBody tr');
+            
+            filas.forEach(fila => {
+                let textoFila = fila.innerText.toLowerCase();
+                fila.style.display = textoFila.includes(filtro) ? '' : 'none';
+            });
+        }
+    </script>
+</body>
+</html>

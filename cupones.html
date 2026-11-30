@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BRIMA - Registro de Cupones</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background: #f0f4f8; color: #2c3e50; min-height: 100vh; padding: 20px; }
+        .container { max-width: 1100px; margin: 0 auto; }
+        header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 24px; }
+        header h1 { font-size: 1.6rem; color: #1a237e; }
+        .nav { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 15px; }
+        .nav a { padding: 6px 14px; border-radius: 6px; text-decoration: none; font-size: 13px; font-weight: 500; color: white; }
+        .btn { border: none; border-radius: 8px; padding: 10px 16px; cursor: pointer; font-weight: 500; font-size: 14px; color: white; display: inline-flex; align-items: center; gap: 6px; }
+        .btn:hover { opacity: 0.92; }
+        .btn-primary { background: #f39c12; }
+        .btn-success { background: #27ae60; }
+        .btn-danger { background: #e74c3c; }
+        .btn-secondary { background: #7f8c8d; }
+        .card { background: white; border-radius: 12px; padding: 24px; box-shadow: 0 4px 16px rgba(0,0,0,0.06); margin-bottom: 24px; }
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+        .form-group { display: flex; flex-direction: column; gap: 4px; }
+        .form-group.full { grid-column: 1 / -1; }
+        label { font-size: 13px; font-weight: 500; color: #546e7a; }
+        input, select, textarea { padding: 10px 12px; border: 1px solid #ced4da; border-radius: 6px; font-size: 14px; }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: #f39c12; box-shadow: 0 0 0 2px rgba(243,156,18,0.2); }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #ecf0f1; }
+        th { background: #f8f9fa; font-weight: 600; color: #546e7a; }
+        tr:hover { background: #fafbfc; }
+        .badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: 600; }
+        .badge-ok { background: #d4edda; color: #155724; }
+        .badge-usado { background: #cce5ff; color: #004085; }
+        .badge-caducado { background: #f8d7da; color: #721c24; }
+        .badge-inactivo { background: #e2e3e5; color: #383d41; }
+        .badge-fisio { background: #e8f5e9; color: #2e7d32; }
+        .badge-med { background: #e3f2fd; color: #1565c0; }
+        .badge-nut { background: #fff3e0; color: #e65100; }
+        .actions { display: flex; gap: 6px; }
+        .actions button { padding: 5px 10px; font-size: 12px; }
+        .filtros { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+        .filtros button { background: #eceff1; color: #37474f; border: none; padding: 6px 14px; border-radius: 6px; cursor: pointer; font-size: 13px; }
+        .filtros button.active { background: #f39c12; color: white; }
+        .msg { margin-top: 10px; font-weight: 600; font-size: 13px; }
+        .hint { font-size: 12px; color: #7f8c8d; margin-top: 4px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="nav">
+        <a href="index.html" style="background:#546e7a;"><i class="fa-solid fa-house"></i> Inicio</a>
+        <a href="fisio.html" style="background:#2e7d32;"><i class="fa-solid fa-hand-holding-medical"></i> Fisio</a>
+        <a href="medicina.html" style="background:#1565c0;"><i class="fa-solid fa-stethoscope"></i> Medicina</a>
+        <a href="nutricion.html" style="background:#e65100;"><i class="fa-solid fa-apple-whole"></i> Nutrición</a>
+        <a href="cupones.html" style="background:#f39c12;"><i class="fa-solid fa-ticket"></i> Cupones</a>
+            <a href="calendario.html" style="padding: 6px 14px; border-radius: 6px; text-decoration: none; font-size: 13px; font-weight: 500; color: white; background: #00897b;"><i class="fa-solid fa-calendar"></i> Calendario</a>
+            <a href="reportes.html" style="padding: 6px 14px; border-radius: 6px; text-decoration: none; font-size: 13px; font-weight: 500; color: white; background: #6a1b9a;"><i class="fa-solid fa-chart-line"></i> Reportes</a>
+    </div>
+
+    <header>
+        <h1><i class="fa-solid fa-ticket" style="color:#f39c12;"></i> Registro de Cupones</h1>
+        <button class="btn btn-primary" onclick="abrirFormNuevo()"><i class="fa-solid fa-plus"></i> Nuevo cupón</button>
+    </header>
+
+    <div class="card" id="formCard" style="display:none;">
+        <h2 style="font-size:1.1rem; margin-bottom:14px;" id="formTitulo">Registrar cupón</h2>
+        <form id="formCupon" onsubmit="guardarCupon(event)">
+            <input type="hidden" id="cupon_id" value="">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Número de folio *</label>
+                    <input type="text" id="folio" maxlength="20" placeholder="Ej: 19991 o ABC12" required
+                           style="text-transform:uppercase; font-weight:bold; letter-spacing:1px;"
+                           oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'')">
+                    <span class="hint">3 a 20 caracteres alfanuméricos. Identifica de forma única el cupón.</span>
+                </div>
+                <div class="form-group">
+                    <label>Área *</label>
+                    <select id="area" required onchange="cargarServiciosPorArea()">
+                        <option value="">— Seleccionar —</option>
+                        <option value="fisioterapia">Fisioterapia</option>
+                        <option value="medicina">Medicina</option>
+                        <option value="nutricion">Nutrición</option>
+                    </select>
+                </div>
+                <div class="form-group full">
+                    <label>Servicios autorizados * (puedes marcar varios)</label>
+                    <div id="serviciosCheckboxes" style="display:flex;flex-wrap:wrap;gap:8px;max-height:160px;overflow-y:auto;padding:10px;background:#f8f9fa;border-radius:6px;border:1px solid #ced4da;">
+                        <small style="color:#7f8c8d;">— Primero elige el área —</small>
+                    </div>
+                    <span class="hint">Al aplicar el cupón se descontarán TODOS los servicios marcados (100% cada uno).</span>
+                </div>
+                <div class="form-group">
+                    <label>Fecha de caducidad *</label>
+                    <input type="date" id="fecha_caducidad" required>
+                </div>
+                <div class="form-group full">
+                    <label>Nota / Observación (opcional)</label>
+                    <input type="text" id="nota" placeholder="Ej: Promoción campaña octubre, paciente referido...">
+                </div>
+            </div>
+            <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
+                <button type="submit" class="btn btn-success"><i class="fa-solid fa-save"></i> Guardar cupón</button>
+                <button type="button" class="btn btn-secondary" onclick="cerrarForm()"><i class="fa-solid fa-times"></i> Cancelar</button>
+            </div>
+            <div class="msg" id="formMsg"></div>
+        </form>
+    </div>
+
+    <div class="card">
+        <div class="filtros">
+            <button class="active" onclick="filtrar('todos', this)">Todos</button>
+            <button onclick="filtrar('fisioterapia', this)">Fisioterapia</button>
+            <button onclick="filtrar('medicina', this)">Medicina</button>
+            <button onclick="filtrar('nutricion', this)">Nutrición</button>
+            <button onclick="filtrar('disponibles', this)">Disponibles</button>
+            <button onclick="filtrar('usados', this)">Usados</button>
+        </div>
+        <div style="overflow-x:auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Folio</th>
+                        <th>Área</th>
+                        <th>Servicio autorizado</th>
+                        <th>Precio</th>
+                        <th>Caducidad</th>
+                        <th>Estado</th>
+                        <th>Nota</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaBody">
+                    <tr><td colspan="8" style="text-align:center; color:#7f8c8d;">Cargando...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+let todosCupones = [];
+let filtroActual = 'todos';
+
+document.addEventListener('DOMContentLoaded', cargarCupones);
+
+function cargarCupones() {
+    fetch('backend/cupones.php?action=listar')
+        .then(r => r.json())
+        .then(res => {
+            if (res.status === 'success') {
+                todosCupones = res.data || [];
+                renderTabla();
+            } else {
+                document.getElementById('tablaBody').innerHTML = `<tr><td colspan="8" style="color:#e74c3c;">${res.message}</td></tr>`;
+            }
+        })
+        .catch(() => {
+            document.getElementById('tablaBody').innerHTML = '<tr><td colspan="8" style="color:#e74c3c;">Error de conexión con el servidor.</td></tr>';
+        });
+}
+
+function filtrar(tipo, btn) {
+    filtroActual = tipo;
+    document.querySelectorAll('.filtros button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderTabla();
+}
+
+function renderTabla() {
+    let lista = todosCupones;
+    if (filtroActual === 'fisioterapia' || filtroActual === 'medicina' || filtroActual === 'nutricion') {
+        lista = lista.filter(c => c.area === filtroActual);
+    } else if (filtroActual === 'disponibles') {
+        lista = lista.filter(c => c.estado === 'Disponible');
+    } else if (filtroActual === 'usados') {
+        lista = lista.filter(c => c.estado === 'Usado');
+    }
+
+    const tbody = document.getElementById('tablaBody');
+    if (!lista.length) {
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; color:#7f8c8d;">No hay cupones con este filtro.</td></tr>';
+        return;
+    }
+
+    tbody.innerHTML = lista.map(c => {
+        let badgeEstado = 'badge-ok';
+        if (c.estado === 'Usado') badgeEstado = 'badge-usado';
+        else if (c.estado === 'Caducado') badgeEstado = 'badge-caducado';
+        else if (c.estado === 'Inactivo') badgeEstado = 'badge-inactivo';
+
+        let badgeArea = 'badge-med';
+        let areaLabel = 'Medicina';
+        if (c.area === 'fisioterapia') { badgeArea = 'badge-fisio'; areaLabel = 'Fisio'; }
+        else if (c.area === 'nutricion') { badgeArea = 'badge-nut'; areaLabel = 'Nutrición'; }
+
+        const puedeEditar = c.estado !== 'Usado';
+        return `<tr>
+            <td style="font-weight:700; letter-spacing:1px;">${esc(c.folio)}</td>
+            <td><span class="badge ${badgeArea}">${areaLabel}</span></td>
+            <td>${esc(c.servicio_nombre || '')}</td>
+            <td>$${Number(c.servicio_precio || 0).toFixed(2)}</td>
+            <td>${esc(c.fecha_caducidad)}</td>
+            <td><span class="badge ${badgeEstado}">${esc(c.estado)}</span></td>
+            <td style="max-width:160px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${esc(c.nota || '')}">${esc(c.nota || '—')}</td>
+            <td class="actions">
+                ${puedeEditar ? `<button class="btn btn-primary" style="padding:5px 10px;font-size:12px;" onclick="editarCupon(${c.id})"><i class="fa-solid fa-pen"></i></button>` : ''}
+                <button class="btn btn-danger" style="padding:5px 10px;font-size:12px;" onclick="eliminarCupon(${c.id}, '${esc(c.folio)}')"><i class="fa-solid fa-trash"></i></button>
+            </td>
+        </tr>`;
+    }).join('');
+}
+
+function esc(s) {
+    if (s == null) return '';
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function abrirFormNuevo() {
+    document.getElementById('formCard').style.display = 'block';
+    document.getElementById('formTitulo').textContent = 'Registrar cupón';
+    document.getElementById('formCupon').reset();
+    document.getElementById('cupon_id').value = '';
+    document.getElementById('serviciosCheckboxes').innerHTML = '<small style="color:#7f8c8d;">— Primero elige el área —</small>';
+    document.getElementById('formMsg').textContent = '';
+    // Fecha por defecto: +30 días
+    const d = new Date();
+    d.setDate(d.getDate() + 30);
+    document.getElementById('fecha_caducidad').value = d.toISOString().slice(0, 10);
+    document.getElementById('formCard').scrollIntoView({ behavior: 'smooth' });
+}
+
+function cerrarForm() {
+    document.getElementById('formCard').style.display = 'none';
+}
+
+function urlServicios(area) {
+    if (area === 'fisioterapia') return 'backend/servicios.php?action=listar';
+    if (area === 'medicina') return 'backend/servicios_medicina.php?action=listar';
+    return 'backend/servicios_nutricion.php?action=listar';
+}
+
+function cargarServiciosPorArea(preseleccionados = []) {
+    const area = document.getElementById('area').value;
+    const box = document.getElementById('serviciosCheckboxes');
+    if (!area) {
+        box.innerHTML = '<small style="color:#7f8c8d;">— Primero elige el área —</small>';
+        return;
+    }
+    box.innerHTML = '<small style="color:#7f8c8d;">Cargando...</small>';
+    const pre = (preseleccionados || []).map(String);
+
+    fetch(urlServicios(area))
+        .then(r => r.json())
+        .then(res => {
+            if (res.status !== 'success' || !res.data.length) {
+                box.innerHTML = '<small style="color:#e74c3c;">No hay servicios en esta área</small>';
+                return;
+            }
+            box.innerHTML = res.data.map(s => {
+                const nombre = s.fisioterapia || s.nombre || '';
+                const precio = Number(s.precio || 0).toFixed(2);
+                const checked = pre.includes(String(s.id)) ? 'checked' : '';
+                return `<label style="display:flex;align-items:center;gap:6px;padding:6px 10px;background:white;border:1px solid #e0e0e0;border-radius:6px;cursor:pointer;font-size:13px;">
+                    <input type="checkbox" name="servicios_ids[]" value="${s.id}" ${checked}>
+                    <span><strong>${esc(nombre)}</strong> <span style="color:#27ae60;">$${precio}</span></span>
+                </label>`;
+            }).join('');
+        })
+        .catch(() => { box.innerHTML = '<small style="color:#e74c3c;">Error al cargar</small>'; });
+}
+
+function guardarCupon(e) {
+    e.preventDefault();
+    const msg = document.getElementById('formMsg');
+    msg.textContent = '';
+    msg.style.color = '';
+
+    const fd = new FormData();
+    const id = document.getElementById('cupon_id').value;
+    if (id) fd.append('id', id);
+    fd.append('folio', document.getElementById('folio').value.trim());
+    fd.append('area', document.getElementById('area').value);
+    document.querySelectorAll('#serviciosCheckboxes input[name="servicios_ids[]"]:checked').forEach(cb => {
+        fd.append('servicios_ids[]', cb.value);
+    });
+    fd.append('fecha_caducidad', document.getElementById('fecha_caducidad').value);
+    fd.append('nota', document.getElementById('nota').value.trim());
+    fd.append('activo', '1');
+
+    fetch('backend/cupones.php', { method: 'POST', body: fd })
+        .then(r => r.json())
+        .then(res => {
+            if (res.status === 'success') {
+                msg.style.color = '#27ae60';
+                msg.textContent = '✅ ' + res.message;
+                cargarCupones();
+                setTimeout(cerrarForm, 800);
+            } else {
+                msg.style.color = '#e74c3c';
+                msg.textContent = '❌ ' + res.message;
+            }
+        })
+        .catch(() => {
+            msg.style.color = '#e74c3c';
+            msg.textContent = '❌ Error de conexión.';
+        });
+}
+
+function editarCupon(id) {
+    fetch('backend/cupones.php?action=obtener&id=' + id)
+        .then(r => r.json())
+        .then(res => {
+            if (res.status !== 'success') {
+                alert(res.message || 'No se pudo cargar el cupón');
+                return;
+            }
+            const c = res.data;
+            document.getElementById('formCard').style.display = 'block';
+            document.getElementById('formTitulo').textContent = 'Editar cupón';
+            document.getElementById('cupon_id').value = c.id;
+            document.getElementById('folio').value = c.folio;
+            document.getElementById('area').value = c.area;
+            document.getElementById('fecha_caducidad').value = c.fecha_caducidad;
+            document.getElementById('nota').value = c.nota || '';
+            document.getElementById('formMsg').textContent = '';
+
+            cargarServiciosPorArea(c.servicios_ids || (c.servicio_id ? [c.servicio_id] : []));
+            document.getElementById('formCard').scrollIntoView({ behavior: 'smooth' });
+        });
+}
+
+function eliminarCupon(id, folio) {
+    if (!confirm('¿Eliminar / desactivar el cupón "' + folio + '"?')) return;
+    fetch('backend/cupones.php?action=eliminar&id=' + id, { method: 'DELETE' })
+        .then(r => r.json())
+        .then(res => {
+            alert(res.message || (res.status === 'success' ? 'Listo' : 'Error'));
+            cargarCupones();
+        })
+        .catch(() => alert('Error de conexión'));
+}
+</script>
+</body>
+</html>

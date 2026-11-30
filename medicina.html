@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BRIMA - Gestión de Medicina</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles/fisiostyles.css">
+    <style>
+        :root {
+            --primary-color: #1565c0;
+            --primary-light: #1976d2;
+            --primary-dark: #0d47a1;
+            --accent-color: #e3f2fd;
+            --bg-color: #f0f7ff;
+        }
+        body { background-color: var(--bg-color); }
+        header { box-shadow: 0 4px 15px rgba(21, 101, 192, 0.08); }
+        header h1 { color: var(--primary-dark); }
+        .btn { background-color: var(--primary-color); }
+        .btn:hover { background-color: var(--primary-light); }
+        .controls-card { box-shadow: 0 4px 15px rgba(21, 101, 192, 0.05); }
+        .nav-bar {
+            display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 15px;
+        }
+        .nav-bar a {
+            padding: 6px 14px; border-radius: 6px; text-decoration: none;
+            font-size: 13px; font-weight: 500; color: white;
+        }
+        .nav-bar .nav-home { background: #546e7a; }
+        .nav-bar .nav-fisio { background: #2e7d32; }
+        .nav-bar .nav-med { background: #1565c0; }
+        .nav-bar .nav-nut { background: #e65100; }
+        .badge-area {
+            display: inline-block; background: #1565c0; color: white;
+            font-size: 11px; padding: 2px 8px; border-radius: 4px; margin-left: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="nav-bar">
+            <a href="index.html" class="nav-home"><i class="fa-solid fa-house"></i> Inicio</a>
+            <a href="fisio.html" class="nav-fisio"><i class="fa-solid fa-hand-holding-medical"></i> Fisio</a>
+            <a href="medicina.html" class="nav-med"><i class="fa-solid fa-stethoscope"></i> Medicina</a>
+            <a href="nutricion.html" class="nav-nut"><i class="fa-solid fa-apple-whole"></i> Nutrición</a>
+            <a href="cupones.html" style="padding: 6px 14px; border-radius: 6px; text-decoration: none; font-size: 13px; font-weight: 500; color: white; background: #f39c12;"><i class="fa-solid fa-ticket"></i> Cupones</a>
+            <a href="calendario.html" style="padding: 6px 14px; border-radius: 6px; text-decoration: none; font-size: 13px; font-weight: 500; color: white; background: #00897b;"><i class="fa-solid fa-calendar"></i> Calendario</a>
+            <a href="reportes.html" style="padding: 6px 14px; border-radius: 6px; text-decoration: none; font-size: 13px; font-weight: 500; color: white; background: #6a1b9a;"><i class="fa-solid fa-chart-line"></i> Reportes</a>
+        </div>
+
+        <header>
+            <h1><i class="fa-solid fa-stethoscope"></i> BRIMA Medicina <span class="badge-area">MÉDICO</span></h1>
+            <div>
+                <a href="servicios_medicina.html" class="btn" style="background-color: #3498db; margin-right: 10px; text-decoration: none; display: inline-block;"><i class="fa-solid fa-list"></i> Servicios</a>
+                <button class="btn" onclick="abrirModalRegistro()"><i class="fa-solid fa-plus"></i> Nuevo Paciente</button>
+            </div>
+        </header>
+
+        <div class="controls-card" style="display: flex; flex-wrap: wrap; gap: 15px; justify-content: space-between; align-items: center; background: white; padding: 15px; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
+            <div class="search-box" style="flex: 1; min-width: 250px;">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="inputBuscar" placeholder="Buscar por paciente, teléfono o servicio..." onkeyup="filtrarPacientes()">
+            </div>
+            <div class="filter-buttons" style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <button class="btn filter-btn active" onclick="cambiarFiltro('todos', this)" style="background: #34495e; font-size: 13px; padding: 6px 12px;">Todos</button>
+                <button class="btn filter-btn" onclick="cambiarFiltro('pendientes', this)" style="background: #e67e22; font-size: 13px; padding: 6px 12px;"><i class="fa-solid fa-clock"></i> Pendientes</button>
+                <button class="btn filter-btn" onclick="cambiarFiltro('asistio', this)" style="background: #27ae60; font-size: 13px; padding: 6px 12px;"><i class="fa-solid fa-check"></i> Asistió</button>
+            </div>
+        </div>
+
+        
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px;padding:12px;background:#fff;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.06);">
+            <label style="font-size:13px;font-weight:500;color:#546e7a;">Fecha:</label>
+            <input type="date" id="filtroFechaDesde" onchange="filtrarPacientes()" style="padding:6px 10px;border:1px solid #ced4da;border-radius:6px;">
+            <span style="color:#90a4ae;">→</span>
+            <input type="date" id="filtroFechaHasta" onchange="filtrarPacientes()" style="padding:6px 10px;border:1px solid #ced4da;border-radius:6px;">
+            <button type="button" class="btn" style="background:#00897b;font-size:12px;padding:6px 12px;" onclick="setFiltroFecha('hoy')">Hoy</button>
+            <button type="button" class="btn" style="background:#00897b;font-size:12px;padding:6px 12px;" onclick="setFiltroFecha('manana')">Mañana</button>
+            <button type="button" class="btn" style="background:#00897b;font-size:12px;padding:6px 12px;" onclick="setFiltroFecha('mes')">Este mes</button>
+            <button type="button" class="btn" style="background:#78909c;font-size:12px;padding:6px 12px;" onclick="setFiltroFecha('todas')">Todas</button>
+            <span id="resumenFiltroFecha" style="font-size:13px;color:#37474f;font-weight:500;margin-left:8px;"></span>
+        </div>
+<div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Fecha / Hora</th>
+                        <th>Paciente</th>
+                        <th>Teléfono</th>
+                        <th>Motivo / Diagnóstico</th>
+                        <th>Servicios</th>
+                        <th>Pagar / Pagó</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaPacientesBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Modal Registro / Edición -->
+    <div class="modal" id="modalPaciente">
+        <div class="modal-content" style="width: 95%; max-width: 900px;">
+            <div class="modal-header">
+                <h2 id="modalTitulo">Registrar Paciente Médico</h2>
+                <button class="close-modal" onclick="cerrarModal()">&times;</button>
+            </div>
+            <form id="formPaciente">
+                <input type="hidden" id="paciente_id" name="id" value="">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Fecha</label>
+                        <input type="date" id="fecha" name="fecha">
+                    </div>
+                    <div class="form-group">
+                        <label>Hora <small style="font-weight:400;color:#607d8b;">(9:30–18:00, por llegada)</small></label>
+                        <input type="time" id="hora" name="hora">
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Nombre del paciente *</label>
+                        <input type="text" id="nombre" name="nombre" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Teléfono</label>
+                        <input type="text" id="telefono" name="telefono">
+                    </div>
+                    <div class="form-group">
+                        <label>Asistencia</label>
+                        <select id="asistio" name="asistio">
+                            <option value="Pendiente">Pendiente</option>
+                            <option value="Asistió">Asistió</option>
+                            <option value="No asistió">No asistió</option>
+                            <option value="Cancelado">Cancelado</option>
+                        </select>
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Motivo de consulta</label>
+                        <textarea id="motivo_consulta" name="motivo_consulta" rows="2" placeholder="¿Por qué acude el paciente?"></textarea>
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Diagnóstico</label>
+                        <textarea id="diagnostico" name="diagnostico" rows="2"></textarea>
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Tratamiento / Receta</label>
+                        <textarea id="tratamiento" name="tratamiento" rows="2"></textarea>
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Nota especial</label>
+                        <textarea id="nota_especial" name="nota_especial" rows="2"></textarea>
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Servicios / Consultas</label>
+                        <div id="contenedorServiciosCheckboxes" style="display: flex; flex-wrap: wrap; gap: 8px; max-height: 150px; overflow-y: auto; padding: 8px; background: #f8f9fa; border-radius: 6px;">
+                            <small style="color: #7f8c8d;">Cargando servicios...</small>
+                        </div>
+                    </div>
+                    <div class="form-group full-width" style="background: #fff3cd; padding: 12px; border-radius: 6px; border: 2px dashed #f39c12;">
+                        <label style="font-weight: bold; color: #856404;">
+                            <i class="fa-solid fa-ticket"></i> Cupón de Descuento (folio registrado)
+                        </label>
+                        <div style="display: flex; gap: 8px; margin-top: 6px;">
+                            <input type="text" id="cupon" name="cupon" maxlength="20" placeholder="Ej: MED01"
+                                style="flex: 1; padding: 8px; border-radius: 6px; border: 1px solid #ced4da; text-transform: uppercase; font-weight: bold; letter-spacing: 2px;"
+                                oninput="this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g,''); validarCuponMedicina();">
+                            <button type="button" class="btn" style="background: #f39c12; color: white;" onclick="validarCuponMedicina(true)">
+                                <i class="fa-solid fa-check"></i> Validar
+                            </button>
+                        </div>
+                        <small id="mensajeCupon" style="display: block; margin-top: 6px; font-weight: bold;"></small>
+                        <small style="color: #856404; display: block; margin-top: 4px;">
+                            Solo cupones registrados para Medicina. Descuenta el servicio autorizado. <a href="cupones.html" style="color:#d68910;">Registrar cupones</a>
+                        </small>
+                        <input type="hidden" id="servicio_descuento_id" name="servicio_descuento_id" value="">
+                    </div>
+                    <div class="form-group">
+                        <label>Precio a pagar ($)</label>
+                        <input type="number" id="precio_pagar" name="precio_pagar" step="0.01" min="0" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Monto descuento ($)</label>
+                        <input type="number" id="monto_descuento" name="monto_descuento" step="0.01" min="0" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Pago recibido ($)</label>
+                        <input type="number" id="pago" name="pago" step="0.01" min="0" value="0" oninput="calcularCambio()">
+                    </div>
+                    <div class="form-group">
+                        <label>Cambio</label>
+                        <input type="text" id="cambio" readonly style="background: #e8f5e9; font-weight: bold;">
+                    </div>
+                </div>
+                <div style="text-align: right; margin-top: 20px; border-top: 1px solid #eee; padding-top: 15px;">
+                    <button type="button" class="btn" style="background: #95a5a6;" onclick="cerrarModal()">Cancelar</button>
+                    <button type="submit" class="btn"><i class="fa-solid fa-save"></i> Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Expediente / Auditoría -->
+    <div id="modalInfoSQL" class="modal" style="display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.6); justify-content: center; align-items: center;">
+        <div class="modal-content" style="background: white; padding: 30px; border-radius: 12px; width: 600px; max-width: 92%; box-shadow: 0 8px 25px rgba(0,0,0,0.25);">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #f1f2f6; padding-bottom: 12px; margin-bottom: 20px;">
+                <h2 style="margin: 0; font-size: 20px; color: #2c3e50;"><i class="fa-solid fa-file-invoice-dollar" style="color: #1565c0; margin-right: 8px;"></i> Expediente de Medicina</h2>
+                <button onclick="cerrarModalInfoSQL()" style="background: none; border: none; font-size: 20px; cursor: pointer; color: #7f8c8d;"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="contenidoInfoSQL" style="font-size: 14px; color: #2c3e50; line-height: 1.6; max-height: 450px; overflow-y: auto; padding-right: 5px;">
+            </div>
+            <div style="text-align: right; margin-top: 25px; border-top: 1px solid #f1f2f6; padding-top: 15px;">
+                <button onclick="cerrarModalInfoSQL()" class="btn" style="background-color: #1565c0; color: white; padding: 10px 20px; border: none; border-radius: 6px; cursor: pointer; font-weight: 500;">Entendido</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let listaPacientesGlobal = [];
+        let filtroActual = 'todos';
+        let serviciosSeleccionados = [];
+        let cuponValidado = false;
+        let cuponData = null;
+        const modalInfoSQL = document.getElementById('modalInfoSQL');
+        function cerrarModalInfoSQL() { modalInfoSQL.style.display = 'none'; }
+
+        document.addEventListener("DOMContentLoaded", function() {
+            cargarPacientes();
+            cargarServiciosCheckboxes();
+            document.getElementById('formPaciente').addEventListener('submit', guardarPaciente);
+        });
+
+        function calcularCambio() {
+            let precio = parseFloat(document.getElementById('precio_pagar').value) || 0;
+            let pago = parseFloat(document.getElementById('pago').value) || 0;
+            let cambio = pago - precio;
+            document.getElementById('cambio').value = cambio >= 0 ? '$' + cambio.toFixed(2) : 'Falta $' + Math.abs(cambio).toFixed(2);
+        }
+
+        function cargarServiciosCheckboxes(idsMarcados = []) {
+            serviciosSeleccionados = idsMarcados.map(String);
+            fetch('backend/servicios_medicina.php?action=listar')
+                .then(r => r.json())
+                .then(resultado => {
+                    let contenedor = document.getElementById('contenedorServiciosCheckboxes');
+                    contenedor.innerHTML = '';
+                    if (resultado.status !== 'success' || resultado.data.length === 0) {
+                        contenedor.innerHTML = '<small style="color:#7f8c8d;">No hay servicios. Agrégalos en Servicios.</small>';
+                        return;
+                    }
+                    resultado.data.forEach(s => {
+                        let isChecked = serviciosSeleccionados.includes(s.id.toString()) ? 'checked' : '';
+                        let div = document.createElement('div');
+                        div.style.cssText = 'display:flex;align-items:center;gap:8px;padding:6px;background:#fff;border-radius:4px;border:1px solid #e9ecef;border-left:4px solid #1565c0;';
+                        div.innerHTML = `
+                            <input type="checkbox" name="servicios_ids[]" value="${s.id}"
+                                   data-precio="${s.precio}" id="serv_${s.id}" ${isChecked}
+                                   onchange="recalcularPrecio()">
+                            <label for="serv_${s.id}" style="cursor:pointer;font-size:13px;margin:0;flex:1;">
+                                <strong>${s.nombre}</strong>
+                                <span style="color:#27ae60;font-weight:bold;">($${parseFloat(s.precio).toFixed(2)})</span>
+                            </label>`;
+                        contenedor.appendChild(div);
+                    });
+                    recalcularPrecio();
+                })
+                .catch(() => {
+                    document.getElementById('contenedorServiciosCheckboxes').innerHTML = '<small style="color:red;">Error al cargar servicios</small>';
+                });
+        }
+
+        function idsCuponActual() {
+            if (!cuponData) return [];
+            return (cuponData.servicios_ids || [cuponData.servicio_id]).map(String).filter(Boolean);
+        }
+
+        function recalcularPrecio() {
+            const idsC = idsCuponActual();
+            let total = 0;
+            let descontado = 0;
+            document.querySelectorAll('input[name="servicios_ids[]"]:checked').forEach(cb => {
+                let p = parseFloat(cb.getAttribute('data-precio')) || 0;
+                if (cuponValidado && idsC.includes(String(cb.value))) {
+                    descontado += p;
+                    p = 0;
+                }
+                total += p;
+            });
+            let descManual = parseFloat(document.getElementById('monto_descuento').value) || 0;
+            if (cuponValidado && cuponData) {
+                if (descontado <= 0) {
+                    document.getElementById('mensajeCupon').textContent = '⚠️ Cupón válido para: ' + (cuponData.servicio_nombre||'') + '. Selecciona esos servicios para aplicar el descuento.';
+                    document.getElementById('mensajeCupon').style.color = '#e67e22';
+                } else {
+                    document.getElementById('mensajeCupon').textContent = '✅ Cupón aplicado: -$' + descontado.toFixed(2) + ' (' + cuponData.servicio_nombre + ').';
+                    document.getElementById('mensajeCupon').style.color = '#27ae60';
+                    document.getElementById('monto_descuento').value = descontado.toFixed(2);
+                    descManual = 0;
+                }
+            }
+            document.getElementById('precio_pagar').value = Math.max(0, total - (cuponValidado ? 0 : descManual)).toFixed(2);
+            calcularCambio();
+        }
+
+        function validarCuponMedicina(mostrarAlerta = false) {
+            const cupon = document.getElementById('cupon').value.trim().toUpperCase();
+            const mensaje = document.getElementById('mensajeCupon');
+            const pacienteId = document.getElementById('paciente_id').value || '';
+            if (!cupon) {
+                cuponValidado = false;
+                cuponData = null;
+                mensaje.textContent = '';
+                document.getElementById('servicio_descuento_id').value = '';
+                recalcularPrecio();
+                return;
+            }
+            if (!/^[A-Z0-9]{3,20}$/.test(cupon)) {
+                cuponValidado = false;
+                cuponData = null;
+                mensaje.textContent = '⚠️ Folio inválido.';
+                mensaje.style.color = '#e74c3c';
+                recalcularPrecio();
+                return;
+            }
+            let url = 'backend/medicina.php?action=validar_cupon&cupon=' + encodeURIComponent(cupon);
+            if (pacienteId) url += '&paciente_id=' + encodeURIComponent(pacienteId);
+            fetch(url)
+                .then(r => r.json())
+                .then(res => {
+                    if (res.status === 'success') {
+                        cuponValidado = true;
+                        cuponData = res.data || null;
+                        mensaje.textContent = '✅ ' + res.message;
+                        mensaje.style.color = '#27ae60';
+                        if (cuponData && cuponData.servicio_id) {
+                            document.getElementById('servicio_descuento_id').value = cuponData.servicio_id;
+                        }
+                        recalcularPrecio();
+                        if (mostrarAlerta) alert('✅ ' + res.message);
+                    } else {
+                        cuponValidado = false;
+                        cuponData = null;
+                        mensaje.textContent = '❌ ' + res.message;
+                        mensaje.style.color = '#e74c3c';
+                        document.getElementById('servicio_descuento_id').value = '';
+                        recalcularPrecio();
+                        if (mostrarAlerta) alert('❌ ' + res.message);
+                    }
+                })
+                .catch(() => {
+                    cuponValidado = false;
+                    cuponData = null;
+                    recalcularPrecio();
+                });
+        }
+
+        function abrirModalRegistro() {
+            document.getElementById('formPaciente').reset();
+            document.getElementById('paciente_id').value = '';
+            document.getElementById('modalTitulo').textContent = 'Registrar Paciente Médico';
+            serviciosSeleccionados = [];
+            cuponValidado = false;
+            cuponData = null;
+            const mc = document.getElementById('mensajeCupon');
+            if (mc) mc.textContent = '';
+            cargarServiciosCheckboxes();
+            document.getElementById('modalPaciente').style.display = 'flex';
+            let hoy = new Date().toISOString().split('T')[0];
+            document.getElementById('fecha').value = hoy;
+        }
+
+        function cerrarModal() {
+            document.getElementById('modalPaciente').style.display = 'none';
+        }
+
+        function cargarPacientes() {
+            fetch('backend/medicina.php?action=listar')
+                .then(r => r.json())
+                .then(resultado => {
+                    if (resultado.status === 'success') {
+                        listaPacientesGlobal = resultado.data;
+                        renderizarTabla(listaPacientesGlobal);
+                    } else {
+                        alert('Error: ' + resultado.message);
+                    }
+                })
+                .catch(err => console.error(err));
+        }
+
+        function renderizarTabla(datos) {
+            let tbody = document.getElementById('tablaPacientesBody');
+            tbody.innerHTML = '';
+            let filtrados = datos.filter(p => {
+                if (!pasaFiltroFecha(p)) return false;
+                if (filtroActual === 'pendientes') return p.asistio === 'Pendiente';
+                if (filtroActual === 'asistio') return p.asistio === 'Asistió';
+                return true;
+            });
+            let busqueda = (document.getElementById('inputBuscar').value || '').toLowerCase();
+            if (busqueda) {
+                filtrados = filtrados.filter(p =>
+                    (p.nombre || '').toLowerCase().includes(busqueda) ||
+                    (p.telefono || '').toLowerCase().includes(busqueda) ||
+                    (p.servicios || '').toLowerCase().includes(busqueda) ||
+                    (p.diagnostico || '').toLowerCase().includes(busqueda)
+                );
+            }
+            if (filtrados.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#7f8c8d;padding:20px;">No se encontraron registros</td></tr>';
+                return;
+            }
+            filtrados.forEach(p => {
+                let tr = document.createElement('tr');
+                let estadoColor = p.asistio === 'Asistió' ? '#27ae60' : (p.asistio === 'Pendiente' ? '#e67e22' : '#95a5a6');
+                tr.innerHTML = `
+                    <td>${p.fecha || '-'}<br><small>${p.hora || ''}</small></td>
+                    <td><strong>${p.nombre}</strong></td>
+                    <td>${p.telefono || '-'}</td>
+                    <td><small>${(p.motivo_consulta || '').substring(0,40)}${(p.motivo_consulta||'').length>40?'…':''}</small>
+                        ${p.diagnostico ? '<br><em style="color:#1565c0">' + (p.diagnostico||'').substring(0,30) + '</em>' : ''}</td>
+                    <td><small>${p.servicios || '-'}</small></td>
+                    <td>$${parseFloat(p.precio_pagar||0).toFixed(2)} / $${parseFloat(p.pago||0).toFixed(2)}</td>
+                    <td><span style="background:${estadoColor};color:white;padding:3px 8px;border-radius:4px;font-size:12px;">${p.asistio}</span></td>
+                    <td style="white-space:nowrap;">
+                        <button class="btn" style="padding:4px 8px;font-size:12px;background:#3498db;" onclick="editarPaciente(${p.id})" title="Editar"><i class="fa-solid fa-pen"></i></button>
+                        <button class="btn" style="padding:4px 8px;font-size:12px;background:#1565c0;" onclick="verInfoSQLPaciente(${p.id})" title="Ver Expediente"><i class="fa-solid fa-circle-info"></i></button>
+                        <button class="btn" style="padding:4px 8px;font-size:12px;background:#e74c3c;" onclick="eliminarPaciente(${p.id})" title="Eliminar"><i class="fa-solid fa-trash"></i></button>
+                    </td>`;
+                tbody.appendChild(tr);
+            });
+        }
+
+        
+        function setFiltroFecha(modo) {
+            const hoy = new Date();
+            const ymd = d => d.toISOString().slice(0,10);
+            if (modo === 'hoy') {
+                document.getElementById('filtroFechaDesde').value = ymd(hoy);
+                document.getElementById('filtroFechaHasta').value = ymd(hoy);
+            } else if (modo === 'manana') {
+                const m = new Date(hoy); m.setDate(m.getDate()+1);
+                document.getElementById('filtroFechaDesde').value = ymd(m);
+                document.getElementById('filtroFechaHasta').value = ymd(m);
+            } else if (modo === 'mes') {
+                const d1 = new Date(hoy.getFullYear(), hoy.getMonth(), 1);
+                const d2 = new Date(hoy.getFullYear(), hoy.getMonth()+1, 0);
+                document.getElementById('filtroFechaDesde').value = ymd(d1);
+                document.getElementById('filtroFechaHasta').value = ymd(d2);
+            } else {
+                document.getElementById('filtroFechaDesde').value = '';
+                document.getElementById('filtroFechaHasta').value = '';
+            }
+            filtrarPacientes();
+        }
+        function pasaFiltroFecha(p) {
+            const desde = document.getElementById('filtroFechaDesde') ? document.getElementById('filtroFechaDesde').value : '';
+            const hasta = document.getElementById('filtroFechaHasta') ? document.getElementById('filtroFechaHasta').value : '';
+            if (!desde && !hasta) return true;
+            const f = (p.fecha || '').slice(0,10);
+            if (!f) return false;
+            if (desde && f < desde) return false;
+            if (hasta && f > hasta) return false;
+            return true;
+        }
+
+        function filtrarPacientes() {
+            renderizarTabla(listaPacientesGlobal);
+            const desde = document.getElementById('filtroFechaDesde')?.value || '';
+            const hasta = document.getElementById('filtroFechaHasta')?.value || '';
+            const el = document.getElementById('resumenFiltroFecha');
+            if (el) {
+                const n = listaPacientesGlobal.filter(p => {
+                    if (typeof filtroActual !== 'undefined' && filtroActual === 'pendientes' && p.asistio !== 'Pendiente' && p.asistio !== 'Pendiente') {}
+                    return pasaFiltroFecha(p);
+                }).length;
+                if (desde || hasta) el.textContent = (desde||'…') + ' → ' + (hasta||'…');
+                else el.textContent = '';
+            }
+        }
+        function cambiarFiltro(f, btn) {
+            filtroActual = f;
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            renderizarTabla(listaPacientesGlobal);
+        }
+
+        function editarPaciente(id) {
+            fetch(`backend/medicina.php?action=obtener&id=${id}`)
+                .then(r => r.json())
+                .then(resultado => {
+                    if (resultado.status !== 'success') { alert(resultado.message); return; }
+                    let p = resultado.data;
+                    document.getElementById('paciente_id').value = p.id;
+                    document.getElementById('fecha').value = p.fecha || '';
+                    document.getElementById('hora').value = p.hora || '';
+                    document.getElementById('nombre').value = p.nombre || '';
+                    document.getElementById('telefono').value = p.telefono || '';
+                    document.getElementById('motivo_consulta').value = p.motivo_consulta || '';
+                    document.getElementById('diagnostico').value = p.diagnostico || '';
+                    document.getElementById('tratamiento').value = p.tratamiento || '';
+                    document.getElementById('nota_especial').value = p.nota_especial || '';
+                    document.getElementById('precio_pagar').value = p.precio_pagar || 0;
+                    document.getElementById('pago').value = p.pago || 0;
+                    document.getElementById('asistio').value = p.asistio || 'Pendiente';
+                    document.getElementById('monto_descuento').value = p.monto_descuento || 0;
+                    document.getElementById('modalTitulo').textContent = 'Editar Paciente Médico';
+                    cuponValidado = false;
+                    cuponData = null;
+                    if (p.cupon) {
+                        document.getElementById('cupon').value = p.cupon;
+                        if (p.es_gratuito == 1) {
+                            setTimeout(() => validarCuponMedicina(false), 300);
+                        }
+                    } else {
+                        document.getElementById('cupon').value = '';
+                        document.getElementById('mensajeCupon').textContent = '';
+                        document.getElementById('servicio_descuento_id').value = '';
+                    }
+                    cargarServiciosCheckboxes(p.servicios_ids || []);
+                    calcularCambio();
+                    document.getElementById('modalPaciente').style.display = 'flex';
+                });
+        }
+
+                function guardarPaciente(e) {
+            e.preventDefault();
+            let formData = new FormData(document.getElementById('formPaciente'));
+
+            // Quitar cualquier servicios_ids[] que haya entrado del form
+            formData.delete('servicios_ids[]');
+
+            // Agregar solo una vez los checkboxes marcados
+            document.querySelectorAll('input[name="servicios_ids[]"]:checked').forEach(cb => {
+                formData.append('servicios_ids[]', cb.value);
+            });
+
+            fetch('backend/medicina.php', { method: 'POST', body: formData })  // en nutricion.html: backend/nutricion.php
+                .then(r => r.json())
+                .then(resultado => {
+                    if (resultado.status === 'success') {
+                        alert(resultado.message);
+                        cerrarModal();
+                        cargarPacientes();
+                    } else {
+                        alert('Error: ' + resultado.message);
+                    }
+                })
+                .catch(err => alert('Error de red: ' + err));
+        }
+
+        function eliminarPaciente(id) {
+            if (!confirm('¿Eliminar este registro médico?')) return;
+            fetch(`backend/medicina.php?action=eliminar&id=${id}`, { method: 'DELETE' })
+                .then(r => r.json())
+                .then(resultado => {
+                    if (resultado.status === 'success') {
+                        alert(resultado.message);
+                        cargarPacientes();
+                    } else {
+                        alert('Error: ' + resultado.message);
+                    }
+                });
+        }
+
+        function verInfoSQLPaciente(id) {
+            fetch(`backend/medicina.php?action=obtener_detalle&id=${id}`)
+                .then(r => r.json())
+                .then(resultado => {
+                    if (resultado.status !== 'success') {
+                        alert('No se pudo cargar el expediente');
+                        return;
+                    }
+                    let d = resultado.data;
+                    let cambioCalc = parseFloat(d.pago || 0) - parseFloat(d.precio_pagar || 0);
+                    if (cambioCalc < 0) cambioCalc = 0;
+                    let serviciosTxt = d.servicios || (d.servicios_detalle ? d.servicios_detalle.map(s => s.nombre || '').join(', ') : '—');
+                    document.getElementById('contenidoInfoSQL').innerHTML = `
+                        <div style="background:#e3f2fd;border:1px solid #90caf9;border-radius:8px;padding:15px;margin-bottom:15px;">
+                            <h4 style="margin:0 0 8px;color:#1565c0;"><i class="fa-solid fa-user"></i> Datos del paciente</h4>
+                            <p style="margin:4px 0;"><strong>Nombre:</strong> ${d.nombre || '—'}</p>
+                            <p style="margin:4px 0;"><strong>Teléfono:</strong> ${d.telefono || '—'}</p>
+                            <p style="margin:4px 0;"><strong>Fecha / Hora:</strong> ${d.fecha || '—'} ${d.hora || ''}</p>
+                            <p style="margin:4px 0;"><strong>Asistencia:</strong> ${d.asistio || '—'}</p>
+                        </div>
+                        <div style="background:#f8f9fa;border:1px solid #e9ecef;border-radius:8px;padding:15px;margin-bottom:15px;">
+                            <h4 style="margin:0 0 8px;color:#34495e;"><i class="fa-solid fa-stethoscope"></i> Consulta</h4>
+                            <p style="margin:4px 0;"><strong>Motivo:</strong> ${d.motivo_consulta || '—'}</p>
+                            <p style="margin:4px 0;"><strong>Diagnóstico:</strong> ${d.diagnostico || '—'}</p>
+                            <p style="margin:4px 0;"><strong>Tratamiento:</strong> ${d.tratamiento || '—'}</p>
+                            <p style="margin:4px 0;"><strong>Servicios:</strong> ${serviciosTxt}</p>
+                        </div>
+                        <div style="background:#e8f5e9;border:1px solid #c8e6c9;border-radius:8px;padding:15px;margin-bottom:15px;">
+                            <h4 style="margin:0 0 8px;color:#2e7d32;"><i class="fa-solid fa-dollar-sign"></i> Pagos y descuentos</h4>
+                            <p style="margin:4px 0;"><strong>Precio a pagar:</strong> $${parseFloat(d.precio_pagar||0).toFixed(2)}</p>
+                            <p style="margin:4px 0;"><strong>Pago recibido:</strong> $${parseFloat(d.pago||0).toFixed(2)}</p>
+                            <p style="margin:4px 0;"><strong>Cambio:</strong> $${cambioCalc.toFixed(2)}</p>
+                            <p style="margin:4px 0;"><strong>Descuento:</strong> $${parseFloat(d.monto_descuento||0).toFixed(2)}</p>
+                            <p style="margin:4px 0;"><strong>Cupón:</strong> ${d.cupon || 'Ninguno'}</p>
+                        </div>
+                        <div style="background:#f8f9fa;border:1px solid #e9ecef;border-radius:8px;padding:15px;">
+                            <h4 style="margin:0 0 5px;color:#34495e;"><i class="fa-solid fa-comment-medical"></i> Notas</h4>
+                            <p style="margin:0;color:#555;">${d.nota_especial || 'Ninguna nota registrada.'}</p>
+                        </div>
+                    `;
+                    modalInfoSQL.style.display = 'flex';
+                })
+                .catch(err => console.error(err));
+        }
+
+        window.onclick = function(e) {
+            if (e.target === document.getElementById('modalPaciente')) cerrarModal();
+        };
+    </script>
+</body>
+</html>

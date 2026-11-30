@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BRIMA - Gestión de Nutrición</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles/fisiostyles.css">
+    <style>
+        :root {
+            --primary-color: #e65100;
+            --primary-light: #ef6c00;
+            --primary-dark: #bf360c;
+            --accent-color: #fff3e0;
+            --bg-color: #fff8f0;
+        }
+        body { background-color: var(--bg-color); }
+        header { box-shadow: 0 4px 15px rgba(230, 81, 0, 0.08); }
+        header h1 { color: var(--primary-dark); }
+        .btn { background-color: var(--primary-color); }
+        .btn:hover { background-color: var(--primary-light); }
+        .controls-card { box-shadow: 0 4px 15px rgba(230, 81, 0, 0.05); }
+        .nav-bar {
+            display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 15px;
+        }
+        .nav-bar a {
+            padding: 6px 14px; border-radius: 6px; text-decoration: none;
+            font-size: 13px; font-weight: 500; color: white;
+        }
+        .nav-bar .nav-home { background: #546e7a; }
+        .nav-bar .nav-fisio { background: #2e7d32; }
+        .nav-bar .nav-med { background: #1565c0; }
+        .nav-bar .nav-nut { background: #e65100; }
+        .badge-area {
+            display: inline-block; background: #e65100; color: white;
+            font-size: 11px; padding: 2px 8px; border-radius: 4px; margin-left: 8px;
+        }
+        .imc-badge {
+            display: inline-block; padding: 2px 8px; border-radius: 4px;
+            font-size: 12px; font-weight: 600; color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="nav-bar">
+            <a href="index.html" class="nav-home"><i class="fa-solid fa-house"></i> Inicio</a>
+            <a href="fisio.html" class="nav-fisio"><i class="fa-solid fa-hand-holding-medical"></i> Fisio</a>
+            <a href="medicina.html" class="nav-med"><i class="fa-solid fa-stethoscope"></i> Medicina</a>
+            <a href="nutricion.html" class="nav-nut"><i class="fa-solid fa-apple-whole"></i> Nutrición</a>
+            <a href="cupones.html" style="padding: 6px 14px; border-radius: 6px; text-decoration: none; font-size: 13px; font-weight: 500; color: white; background: #f39c12;"><i class="fa-solid fa-ticket"></i> Cupones</a>
+            <a href="calendario.html" style="padding: 6px 14px; border-radius: 6px; text-decoration: none; font-size: 13px; font-weight: 500; color: white; background: #00897b;"><i class="fa-solid fa-calendar"></i> Calendario</a>
+            <a href="reportes.html" style="padding: 6px 14px; border-radius: 6px; text-decoration: none; font-size: 13px; font-weight: 500; color: white; background: #6a1b9a;"><i class="fa-solid fa-chart-line"></i> Reportes</a>
+        </div>
+
+        <header>
+            <h1><i class="fa-solid fa-apple-whole"></i> BRIMA Nutrición <span class="badge-area">NUTRIÓLOGO</span></h1>
+            <div>
+                <a href="servicios_nutricion.html" class="btn" style="background-color: #3498db; margin-right: 10px; text-decoration: none; display: inline-block;"><i class="fa-solid fa-list"></i> Servicios</a>
+                <button class="btn" onclick="abrirModalRegistro()"><i class="fa-solid fa-plus"></i> Nuevo Paciente</button>
+            </div>
+        </header>
+
+        <div class="controls-card" style="display: flex; flex-wrap: wrap; gap: 15px; justify-content: space-between; align-items: center; background: white; padding: 15px; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
+            <div class="search-box" style="flex: 1; min-width: 250px;">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="inputBuscar" placeholder="Buscar por paciente, teléfono o objetivo..." onkeyup="filtrarPacientes()">
+            </div>
+            <div class="filter-buttons" style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <button class="btn filter-btn active" onclick="cambiarFiltro('todos', this)" style="background: #34495e; font-size: 13px; padding: 6px 12px;">Todos</button>
+                <button class="btn filter-btn" onclick="cambiarFiltro('pendientes', this)" style="background: #e67e22; font-size: 13px; padding: 6px 12px;"><i class="fa-solid fa-clock"></i> Pendientes</button>
+                <button class="btn filter-btn" onclick="cambiarFiltro('asistio', this)" style="background: #27ae60; font-size: 13px; padding: 6px 12px;"><i class="fa-solid fa-check"></i> Asistió</button>
+            </div>
+        </div>
+
+        
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px;padding:12px;background:#fff;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.06);">
+            <label style="font-size:13px;font-weight:500;color:#546e7a;">Fecha:</label>
+            <input type="date" id="filtroFechaDesde" onchange="filtrarPacientes()" style="padding:6px 10px;border:1px solid #ced4da;border-radius:6px;">
+            <span style="color:#90a4ae;">→</span>
+            <input type="date" id="filtroFechaHasta" onchange="filtrarPacientes()" style="padding:6px 10px;border:1px solid #ced4da;border-radius:6px;">
+            <button type="button" class="btn" style="background:#00897b;font-size:12px;padding:6px 12px;" onclick="setFiltroFecha('hoy')">Hoy</button>
+            <button type="button" class="btn" style="background:#00897b;font-size:12px;padding:6px 12px;" onclick="setFiltroFecha('manana')">Mañana</button>
+            <button type="button" class="btn" style="background:#00897b;font-size:12px;padding:6px 12px;" onclick="setFiltroFecha('mes')">Este mes</button>
+            <button type="button" class="btn" style="background:#78909c;font-size:12px;padding:6px 12px;" onclick="setFiltroFecha('todas')">Todas</button>
+            <span id="resumenFiltroFecha" style="font-size:13px;color:#37474f;font-weight:500;margin-left:8px;"></span>
+        </div>
+<div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Fecha / Hora</th>
+                        <th>Paciente</th>
+                        <th>Teléfono</th>
+                        <th>Peso / Talla / IMC</th>
+                        <th>Objetivo</th>
+                        <th>Servicios</th>
+                        <th>Pagar / Pagó</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaPacientesBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Modal Registro / Edición -->
+    <div class="modal" id="modalPaciente">
+        <div class="modal-content" style="width: 95%; max-width: 900px;">
+            <div class="modal-header">
+                <h2 id="modalTitulo">Registrar Paciente de Nutrición</h2>
+                <button class="close-modal" onclick="cerrarModal()">&times;</button>
+            </div>
+            <form id="formPaciente">
+                <input type="hidden" id="paciente_id" name="id" value="">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Fecha</label>
+                        <input type="date" id="fecha" name="fecha">
+                    </div>
+                    <div class="form-group">
+                        <label>Hora <small style="font-weight:400;color:#607d8b;">(9:30–18:00, por llegada)</small></label>
+                        <input type="time" id="hora" name="hora">
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Nombre del paciente *</label>
+                        <input type="text" id="nombre" name="nombre" required>
+                    </div>
+                    <div class="form-group full-width" style="background:#fef9e7;padding:12px;border-radius:6px;border:1px dashed #f39c12;">
+                        <label style="font-weight:bold;color:#b9770e;"><input type="checkbox" id="es_seguimiento_2sem" name="es_seguimiento_2sem" value="1" onchange="document.getElementById('seccionDiasSegNutri').style.display=this.checked?'block':'none'"> <i class="fa-solid fa-calendar-check"></i> Seguimiento (calendario de 1 a 4 semanas)</label>
+                        <div id="seccionDiasSegNutri" style="display:none;margin-top:8px;">
+                            <p style="margin:0 0 8px;font-size:13px;color:#7f8c8d;">La fecha de arriba será el inicio. Elige cuántas semanas y los días que debe venir.</p>
+                            <div style="margin-bottom:8px;">
+                                <label style="font-size:13px;font-weight:600;">Duración:</label>
+                                <select id="semanas_seguimiento_nutri" name="semanas_seguimiento" style="padding:5px 8px;border-radius:6px;border:1px solid #ced4da;margin-left:6px;">
+                                    <option value="1">1 semana</option>
+                                    <option value="2" selected>2 semanas</option>
+                                    <option value="3">3 semanas</option>
+                                    <option value="4">4 semanas</option>
+                                </select>
+                            </div>
+                            <div style="display:flex;flex-wrap:wrap;gap:10px;">
+                                <label style="display:flex;align-items:center;gap:4px;font-size:13px;"><input type="checkbox" class="dia-seg-nutri" value="1"> Lun</label>
+                                <label style="display:flex;align-items:center;gap:4px;font-size:13px;"><input type="checkbox" class="dia-seg-nutri" value="2"> Mar</label>
+                                <label style="display:flex;align-items:center;gap:4px;font-size:13px;"><input type="checkbox" class="dia-seg-nutri" value="3"> Mié</label>
+                                <label style="display:flex;align-items:center;gap:4px;font-size:13px;"><input type="checkbox" class="dia-seg-nutri" value="4"> Jue</label>
+                                <label style="display:flex;align-items:center;gap:4px;font-size:13px;"><input type="checkbox" class="dia-seg-nutri" value="5"> Vie</label>
+                                <label style="display:flex;align-items:center;gap:4px;font-size:13px;"><input type="checkbox" class="dia-seg-nutri" value="6"> Sáb</label>
+                            </div>
+                            <input type="hidden" id="dias_seguimiento_nutri" name="dias_seguimiento" value="">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Teléfono</label>
+                        <input type="text" id="telefono" name="telefono">
+                    </div>
+                    <div class="form-group">
+                        <label>Asistencia</label>
+                        <select id="asistio" name="asistio">
+                            <option value="Pendiente">Pendiente</option>
+                            <option value="Asistió">Asistió</option>
+                            <option value="No asistió">No asistió</option>
+                            <option value="Cancelado">Cancelado</option>
+                        </select>
+                    </div>
+                    <!-- Antropometría -->
+                    <div class="form-group">
+                        <label>Peso (kg)</label>
+                        <input type="number" id="peso" name="peso" step="0.1" min="0" placeholder="ej: 70.5" oninput="calcularIMC()">
+                    </div>
+                    <div class="form-group">
+                        <label>Talla (metros)</label>
+                        <input type="number" id="talla" name="talla" step="0.01" min="0" placeholder="ej: 1.70" oninput="calcularIMC()">
+                    </div>
+                    <div class="form-group">
+                        <label>IMC (auto)</label>
+                        <input type="number" id="imc" name="imc" step="0.01" readonly style="background:#fff3e0; font-weight:bold;">
+                    </div>
+                    <div class="form-group">
+                        <label>Clasificación IMC</label>
+                        <input type="text" id="imc_label" readonly style="background:#f5f5f5;">
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Objetivo</label>
+                        <input type="text" id="objetivo" name="objetivo" placeholder="ej: Bajar de peso, ganar masa muscular...">
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Plan alimenticio</label>
+                        <textarea id="plan_alimenticio" name="plan_alimenticio" rows="3" placeholder="Descripción del plan..."></textarea>
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Nota especial</label>
+                        <textarea id="nota_especial" name="nota_especial" rows="2"></textarea>
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Servicios</label>
+                        <div id="contenedorServiciosCheckboxes" style="display: flex; flex-wrap: wrap; gap: 8px; max-height: 150px; overflow-y: auto; padding: 8px; background: #f8f9fa; border-radius: 6px;">
+                            <small style="color: #7f8c8d;">Cargando servicios...</small>
+                        </div>
+                    </div>
+                    <div class="form-group full-width" style="background:#eef6ff;padding:12px;border-radius:6px;border:1px solid #b8d8f5;">
+                        <label for="tipo_descuento_nutri"><strong>Convenio / descuento de Nutrición</strong></label>
+                        <select id="tipo_descuento_nutri" name="tipo_descuento_nutri" onchange="recalcularPrecio()" style="width:100%;padding:9px;border-radius:6px;border:1px solid #ced4da;">
+                            <option value="ninguno">Sin descuento especial</option>
+                            <option value="clinica">Clínica – 10% (3 sesiones continuas con servicios rojos)</option>
+                            <option value="familiar">Familiar – 7% (solo servicios elegibles)</option>
+                            <option value="personal_familiar">Personal/familiar de núcleo – 100% (registrado en directiva)</option>
+                            <option value="fitline">FitLine – 8% (con comprobantes válidos)</option>
+                        </select>
+                        <div id="requisitosDescuentoNutri" style="font-size:12px;margin-top:7px;color:#34495e;">Elige el convenio y verifica los requisitos antes de guardar.</div>
+                        <div id="opcionesConvenioNutri" style="margin-top:8px;display:grid;gap:7px;">
+                            <label id="wrapSesionesRojas" style="display:none;font-weight:400;"><input type="checkbox" id="sesiones_rojas_confirmadas" name="sesiones_rojas_confirmadas" value="1" onchange="recalcularPrecio()"> Confirmo que el paciente completó 3 sesiones continuas con servicios rojos.</label>
+                            <label id="wrapDirectiva" style="display:none;font-weight:400;"><input type="checkbox" id="familiar_directiva" name="familiar_directiva" value="1" onchange="recalcularPrecio()"> Familiar del núcleo previamente registrado en directiva.</label>
+                            <label id="wrapFitline" style="display:none;font-weight:400;"><input type="checkbox" id="fitline_comprobante" name="fitline_comprobante" value="1" onchange="recalcularPrecio()"> Comprobante verificado: mensualidad de $500 o dos pagos semanales previos de $150.</label>
+                        </div>
+                        <small id="resumenDescuentoNutri" style="display:block;margin-top:8px;font-weight:600;"></small>
+                    </div>
+
+                    <div class="form-group full-width" style="background: #fff3cd; padding: 12px; border-radius: 6px; border: 2px dashed #f39c12;">
+                        <label style="font-weight: bold; color: #856404;">
+                            <i class="fa-solid fa-ticket"></i> Cupón de Descuento (folio registrado)
+                        </label>
+                        <div style="display: flex; gap: 8px; margin-top: 6px;">
+                            <input type="text" id="cupon" name="cupon" maxlength="20" placeholder="Ej: NUT01"
+                                style="flex: 1; padding: 8px; border-radius: 6px; border: 1px solid #ced4da; text-transform: uppercase; font-weight: bold; letter-spacing: 2px;"
+                                oninput="this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g,''); validarCuponNutri();">
+                            <button type="button" class="btn" style="background: #f39c12; color: white;" onclick="validarCuponNutri(true)">
+                                <i class="fa-solid fa-check"></i> Validar
+                            </button>
+                        </div>
+                        <small id="mensajeCupon" style="display: block; margin-top: 6px; font-weight: bold;"></small>
+                        <small style="color: #856404; display: block; margin-top: 4px;">
+                            Solo cupones registrados para Nutrición. Puede descontar uno o varios servicios. <a href="cupones.html" style="color:#d68910;">Registrar cupones</a>
+                        </small>
+                        <input type="hidden" id="servicio_descuento_id" name="servicio_descuento_id" value="">
+                    </div>
+                    <div class="form-group">
+                        <label>Precio a pagar ($)</label>
+                        <input type="number" id="precio_pagar" name="precio_pagar" step="0.01" min="0" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Monto descuento ($)</label>
+                        <input type="number" id="monto_descuento" name="monto_descuento" step="0.01" min="0" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Pago recibido ($)</label>
+                        <input type="number" id="pago" name="pago" step="0.01" min="0" value="0" oninput="calcularCambio()">
+                    </div>
+                    <div class="form-group">
+                        <label>Cambio</label>
+                        <input type="text" id="cambio" readonly style="background: #e8f5e9; font-weight: bold;">
+                    </div>
+                </div>
+                <div style="text-align: right; margin-top: 20px; border-top: 1px solid #eee; padding-top: 15px;">
+                    <button type="button" class="btn" style="background: #95a5a6;" onclick="cerrarModal()">Cancelar</button>
+                    <button type="submit" class="btn"><i class="fa-solid fa-save"></i> Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Expediente / Auditoría -->
+    <div id="modalInfoSQL" class="modal" style="display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.6); justify-content: center; align-items: center;">
+        <div class="modal-content" style="background: white; padding: 30px; border-radius: 12px; width: 600px; max-width: 92%; box-shadow: 0 8px 25px rgba(0,0,0,0.25);">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #f1f2f6; padding-bottom: 12px; margin-bottom: 20px;">
+                <h2 style="margin: 0; font-size: 20px; color: #2c3e50;"><i class="fa-solid fa-file-invoice-dollar" style="color: #e65100; margin-right: 8px;"></i> Expediente de Nutrición</h2>
+                <button onclick="cerrarModalInfoSQL()" style="background: none; border: none; font-size: 20px; cursor: pointer; color: #7f8c8d;"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="contenidoInfoSQL" style="font-size: 14px; color: #2c3e50; line-height: 1.6; max-height: 450px; overflow-y: auto; padding-right: 5px;">
+            </div>
+            <div style="text-align: right; margin-top: 25px; border-top: 1px solid #f1f2f6; padding-top: 15px;">
+                <button onclick="cerrarModalInfoSQL()" class="btn" style="background-color: #e65100; color: white; padding: 10px 20px; border: none; border-radius: 6px; cursor: pointer; font-weight: 500;">Entendido</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let listaPacientesGlobal = [];
+        let filtroActual = 'todos';
+        let serviciosSeleccionados = [];
+        let cuponValidado = false;
+        const modalInfoSQL = document.getElementById('modalInfoSQL');
+        function cerrarModalInfoSQL() { modalInfoSQL.style.display = 'none'; }
+        let cuponData = null;
+
+        document.addEventListener("DOMContentLoaded", function() {
+            cargarPacientes();
+            cargarServiciosCheckboxes();
+            actualizarOpcionesConvenioNutri();
+            document.getElementById('tipo_descuento_nutri').addEventListener('change', actualizarOpcionesConvenioNutri);
+            document.getElementById('formPaciente').addEventListener('submit', guardarPaciente);
+        });
+
+        function calcularIMC() {
+            let peso = parseFloat(document.getElementById('peso').value);
+            let talla = parseFloat(document.getElementById('talla').value);
+            if (peso > 0 && talla > 0) {
+                let imc = peso / (talla * talla);
+                document.getElementById('imc').value = imc.toFixed(2);
+                let label = '';
+                if (imc < 18.5) label = 'Bajo peso';
+                else if (imc < 25) label = 'Normal';
+                else if (imc < 30) label = 'Sobrepeso';
+                else label = 'Obesidad';
+                document.getElementById('imc_label').value = label;
+            } else {
+                document.getElementById('imc').value = '';
+                document.getElementById('imc_label').value = '';
+            }
+        }
+
+        function calcularCambio() {
+            let precio = parseFloat(document.getElementById('precio_pagar').value) || 0;
+            let pago = parseFloat(document.getElementById('pago').value) || 0;
+            let cambio = pago - precio;
+            document.getElementById('cambio').value = cambio >= 0 ? '$' + cambio.toFixed(2) : 'Falta $' + Math.abs(cambio).toFixed(2);
+        }
+
+        function clasificarIMC(imc) {
+            if (!imc) return '-';
+            imc = parseFloat(imc);
+            let color = '#95a5a6', txt = '';
+            if (imc < 18.5) { color = '#3498db'; txt = 'Bajo'; }
+            else if (imc < 25) { color = '#27ae60'; txt = 'Normal'; }
+            else if (imc < 30) { color = '#f39c12'; txt = 'Sobrepeso'; }
+            else { color = '#e74c3c'; txt = 'Obesidad'; }
+            return `<span class="imc-badge" style="background:${color}">${imc} (${txt})</span>`;
+        }
+
+        function cargarServiciosCheckboxes(idsMarcados = []) {
+            serviciosSeleccionados = idsMarcados.map(String);
+            fetch('backend/servicios_nutricion.php?action=listar')
+                .then(r => r.json())
+                .then(resultado => {
+                    let contenedor = document.getElementById('contenedorServiciosCheckboxes');
+                    contenedor.innerHTML = '';
+                    if (resultado.status !== 'success' || resultado.data.length === 0) {
+                        contenedor.innerHTML = '<small style="color:#7f8c8d;">No hay servicios. Agrégalos en Servicios.</small>';
+                        return;
+                    }
+                    resultado.data.forEach(s => {
+                        let isChecked = serviciosSeleccionados.includes(s.id.toString()) ? 'checked' : '';
+                        let div = document.createElement('div');
+                        const coloresServicio = {rojo:'#e53935',azul:'#1e88e5',verde:'#43a047',amarillo:'#fbc02d',rosa:'#ec407a',morado:'#8e24aa',gris:'#78909c'};
+                        const colorServicio = coloresServicio[(s.color || 'rojo').toLowerCase()] || '#e53935';
+                        div.style.cssText = `display:flex;align-items:center;gap:8px;padding:6px;background:#fff;border-radius:4px;border:1px solid #e9ecef;border-left:4px solid ${colorServicio}`;
+                        div.innerHTML = `
+                            <input type="checkbox" name="servicios_ids[]" value="${s.id}"
+                                   data-precio="${s.precio}" data-nombre="${s.nombre.replace(/"/g,'&quot;')}" data-color="${s.color || 'rojo'}" id="serv_${s.id}" ${isChecked}
+                                   onchange="recalcularPrecio()">
+                            <label for="serv_${s.id}" style="cursor:pointer;font-size:13px;margin:0;flex:1;">
+                                <strong>${s.nombre}</strong> <small style="color:${colorServicio};font-weight:700;text-transform:uppercase">${s.color || 'rojo'}</small>
+                                <span style="color:#27ae60;font-weight:bold;">($${parseFloat(s.precio).toFixed(2)})</span>
+                            </label>`;
+                        contenedor.appendChild(div);
+                    });
+                    recalcularPrecio();
+                })
+                .catch(() => {
+                    document.getElementById('contenedorServiciosCheckboxes').innerHTML = '<small style="color:red;">Error al cargar servicios</small>';
+                });
+        }
+
+        function idsCuponActual() {
+            if (!cuponData) return [];
+            return (cuponData.servicios_ids || [cuponData.servicio_id]).map(String).filter(Boolean);
+        }
+
+        function actualizarOpcionesConvenioNutri() {
+            const tipo = document.getElementById('tipo_descuento_nutri')?.value || 'ninguno';
+            document.getElementById('wrapSesionesRojas').style.display = tipo === 'clinica' ? 'block' : 'none';
+            document.getElementById('wrapDirectiva').style.display = tipo === 'personal_familiar' ? 'block' : 'none';
+            document.getElementById('wrapFitline').style.display = tipo === 'fitline' ? 'block' : 'none';
+            const textos = {
+                ninguno:'No se aplicará convenio especial.',
+                clinica:'Requiere confirmar 3 sesiones continuas y seleccionar al menos un servicio rojo.',
+                familiar:'Solo aplica a seguimiento integral, nutrición deportiva, nutrición infantil y nutrición durante el embarazo.',
+                personal_familiar:'El 100% solo se aplica a un familiar del núcleo previamente registrado en directiva.',
+                fitline:'Requiere recibo de mensualidad de $500 o dos comprobantes previos de pago semanal de $150; solo aplica a seguimiento integral y nutrición deportiva.'
+            };
+            document.getElementById('requisitosDescuentoNutri').textContent = textos[tipo];
+        }
+
+        function recalcularPrecio() {
+            const idsC = idsCuponActual();
+            let subtotal = 0, descuentoCupon = 0;
+            const seleccionados = [...document.querySelectorAll('input[name="servicios_ids[]"]:checked')];
+            seleccionados.forEach(cb => {
+                const precio = parseFloat(cb.dataset.precio) || 0;
+                subtotal += precio;
+                if (cuponValidado && idsC.includes(String(cb.value))) descuentoCupon += precio;
+            });
+            const tipo = document.getElementById('tipo_descuento_nutri')?.value || 'ninguno';
+            const normaliza = t => (t || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+            const nombres = seleccionados.map(cb => normaliza(cb.dataset.nombre));
+            const elegiblesFamiliar = ['valoracion integral de nutricion seguimiento','nutricion deportiva y guia de suplementacion para deportistas','nutricion infantil','nutricion durante el embarazo'];
+            const elegiblesFitline = ['valoracion integral de nutricion seguimiento','nutricion deportiva y guia de suplementacion para deportistas'];
+            let baseDescuento = 0, porcentaje = 0, mensaje = '';
+            if (tipo === 'clinica') {
+                const hayRojo = seleccionados.some(cb => (cb.dataset.color || '').toLowerCase() === 'rojo');
+                const confirmado = document.getElementById('sesiones_rojas_confirmadas').checked;
+                if (hayRojo && confirmado) { baseDescuento = subtotal; porcentaje = 0.10; mensaje = 'Clínica: 10% aplicado (confirmación de 3 sesiones continuas).'; }
+                else mensaje = 'Clínica: falta confirmar las 3 sesiones continuas y/o seleccionar servicio rojo.';
+            } else if (tipo === 'familiar') {
+                seleccionados.forEach((cb,i) => { if (elegiblesFamiliar.includes(nombres[i])) baseDescuento += parseFloat(cb.dataset.precio)||0; });
+                porcentaje = 0.07; mensaje = baseDescuento ? 'Familiar: 7% aplicado únicamente a servicios elegibles.' : 'Familiar: selecciona un servicio incluido en las reglas.';
+            } else if (tipo === 'personal_familiar') {
+                if (document.getElementById('familiar_directiva').checked) { baseDescuento = subtotal; porcentaje = 1; mensaje = 'Personal/familiar: 100% aplicado con confirmación de registro en directiva.'; }
+                else mensaje = 'Personal/familiar: confirma que está previamente registrado en directiva.';
+            } else if (tipo === 'fitline') {
+                seleccionados.forEach((cb,i) => { if (elegiblesFitline.includes(nombres[i])) baseDescuento += parseFloat(cb.dataset.precio)||0; });
+                if (document.getElementById('fitline_comprobante').checked) { porcentaje = 0.08; mensaje = baseDescuento ? 'FitLine: 8% aplicado a servicios elegibles con comprobante confirmado.' : 'FitLine: selecciona seguimiento integral o nutrición deportiva.'; }
+                else { baseDescuento = 0; mensaje = 'FitLine: verifica el recibo de $500 o los dos pagos previos de $150.'; }
+            }
+            let descuentoEspecial = baseDescuento * porcentaje;
+            if (cuponValidado && cuponData) {
+                const msg = document.getElementById('mensajeCupon');
+                if (descuentoCupon <= 0) { if (msg) { msg.textContent = '⚠️ Cupón válido para: ' + (cuponData.servicio_nombre||'') + '. Selecciona esos servicios.'; msg.style.color = '#e67e22'; } }
+                else { if (msg) { msg.textContent = '✅ Cupón aplicado: -$' + descuentoCupon.toFixed(2) + ' (' + cuponData.servicio_nombre + ').'; msg.style.color = '#27ae60'; } }
+            }
+            const descuentoTotal = Math.min(subtotal, descuentoCupon + descuentoEspecial);
+            document.getElementById('monto_descuento').value = descuentoTotal.toFixed(2);
+            document.getElementById('precio_pagar').value = Math.max(0, subtotal - descuentoTotal).toFixed(2);
+            const resumen = document.getElementById('resumenDescuentoNutri');
+            if (resumen) resumen.textContent = `${mensaje} Subtotal: $${subtotal.toFixed(2)} · Descuento: $${descuentoTotal.toFixed(2)} · Total: $${Math.max(0,subtotal-descuentoTotal).toFixed(2)}`;
+            calcularCambio();
+        }
+
+        function validarCuponNutri(mostrarAlerta = false) {
+            const cupon = document.getElementById('cupon').value.trim().toUpperCase();
+            const mensaje = document.getElementById('mensajeCupon');
+            const pacienteId = document.getElementById('paciente_id') ? document.getElementById('paciente_id').value : '';
+            if (!cupon) {
+                cuponValidado = false;
+                cuponData = null;
+                if (mensaje) mensaje.textContent = '';
+                const hid = document.getElementById('servicio_descuento_id');
+                if (hid) hid.value = '';
+                recalcularPrecio();
+                return;
+            }
+            if (!/^[A-Z0-9]{3,20}$/.test(cupon)) {
+                cuponValidado = false;
+                cuponData = null;
+                mensaje.textContent = '⚠️ Folio inválido.';
+                mensaje.style.color = '#e74c3c';
+                recalcularPrecio();
+                return;
+            }
+            let url = 'backend/nutricion.php?action=validar_cupon&cupon=' + encodeURIComponent(cupon);
+            if (pacienteId) url += '&paciente_id=' + encodeURIComponent(pacienteId);
+            fetch(url)
+                .then(r => r.json())
+                .then(res => {
+                    if (res.status === 'success') {
+                        cuponValidado = true;
+                        cuponData = res.data || null;
+                        mensaje.textContent = '✅ ' + res.message;
+                        mensaje.style.color = '#27ae60';
+                        if (cuponData && cuponData.servicio_id) {
+                            document.getElementById('servicio_descuento_id').value = cuponData.servicio_id;
+                        }
+                        recalcularPrecio();
+                        if (mostrarAlerta) alert('✅ ' + res.message);
+                    } else {
+                        cuponValidado = false;
+                        cuponData = null;
+                        mensaje.textContent = '❌ ' + res.message;
+                        mensaje.style.color = '#e74c3c';
+                        document.getElementById('servicio_descuento_id').value = '';
+                        recalcularPrecio();
+                        if (mostrarAlerta) alert('❌ ' + res.message);
+                    }
+                })
+                .catch(() => {
+                    cuponValidado = false;
+                    cuponData = null;
+                    recalcularPrecio();
+                });
+        }
+
+        function abrirModalRegistro() {
+            document.getElementById('formPaciente').reset();
+            document.getElementById('paciente_id').value = '';
+            document.getElementById('tipo_descuento_nutri').value = 'ninguno';
+            document.getElementById('sesiones_rojas_confirmadas').checked = false;
+            document.getElementById('familiar_directiva').checked = false;
+            document.getElementById('fitline_comprobante').checked = false;
+            actualizarOpcionesConvenioNutri();
+            cuponValidado = false;
+            cuponData = null;
+            const mc = document.getElementById('mensajeCupon');
+            if (mc) mc.textContent = '';
+            document.getElementById('modalTitulo').textContent = 'Registrar Paciente de Nutrición';
+            serviciosSeleccionados = [];
+            cargarServiciosCheckboxes();
+            document.getElementById('modalPaciente').style.display = 'flex';
+            let hoy = new Date().toISOString().split('T')[0];
+            document.getElementById('fecha').value = hoy;
+        }
+
+        function cerrarModal() {
+            document.getElementById('modalPaciente').style.display = 'none';
+        }
+
+        function cargarPacientes() {
+            fetch('backend/nutricion.php?action=listar')
+                .then(r => r.json())
+                .then(resultado => {
+                    if (resultado.status === 'success') {
+                        listaPacientesGlobal = resultado.data;
+                        renderizarTabla(listaPacientesGlobal);
+                    } else {
+                        alert('Error: ' + resultado.message);
+                    }
+                })
+                .catch(err => console.error(err));
+        }
+
+        function renderizarTabla(datos) {
+            let tbody = document.getElementById('tablaPacientesBody');
+            tbody.innerHTML = '';
+            let filtrados = datos.filter(p => {
+                if (!pasaFiltroFecha(p)) return false;
+                if (filtroActual === 'pendientes') return p.asistio === 'Pendiente';
+                if (filtroActual === 'asistio') return p.asistio === 'Asistió';
+                return true;
+            });
+            let busqueda = (document.getElementById('inputBuscar').value || '').toLowerCase();
+            if (busqueda) {
+                filtrados = filtrados.filter(p =>
+                    (p.nombre || '').toLowerCase().includes(busqueda) ||
+                    (p.telefono || '').toLowerCase().includes(busqueda) ||
+                    (p.servicios || '').toLowerCase().includes(busqueda) ||
+                    (p.objetivo || '').toLowerCase().includes(busqueda)
+                );
+            }
+            if (filtrados.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:#7f8c8d;padding:20px;">No se encontraron registros</td></tr>';
+                return;
+            }
+            filtrados.forEach(p => {
+                let tr = document.createElement('tr');
+                let estadoColor = p.asistio === 'Asistió' ? '#27ae60' : (p.asistio === 'Pendiente' ? '#e67e22' : '#95a5a6');
+                tr.innerHTML = `
+                    <td>${p.fecha || '-'}<br><small>${p.hora || ''}</small></td>
+                    <td><strong>${p.nombre}</strong></td>
+                    <td>${p.telefono || '-'}</td>
+                    <td>${p.peso ? p.peso + ' kg' : '-'} / ${p.talla ? p.talla + ' m' : '-'}<br>${clasificarIMC(p.imc)}</td>
+                    <td><small>${(p.objetivo || '-').substring(0,40)}</small></td>
+                    <td><small>${p.servicios || '-'}</small></td>
+                    <td>$${parseFloat(p.precio_pagar||0).toFixed(2)} / $${parseFloat(p.pago||0).toFixed(2)}</td>
+                    <td><span style="background:${estadoColor};color:white;padding:3px 8px;border-radius:4px;font-size:12px;">${p.asistio}</span></td>
+                    <td style="white-space:nowrap;">
+                        <button class="btn" style="padding:4px 8px;font-size:12px;background:#3498db;" onclick="editarPaciente(${p.id})" title="Editar"><i class="fa-solid fa-pen"></i></button>
+                        <button class="btn" style="padding:4px 8px;font-size:12px;background:#e65100;" onclick="verInfoSQLPaciente(${p.id})" title="Ver Expediente"><i class="fa-solid fa-circle-info"></i></button>
+                        <button class="btn" style="padding:4px 8px;font-size:12px;background:#e74c3c;" onclick="eliminarPaciente(${p.id})" title="Eliminar"><i class="fa-solid fa-trash"></i></button>
+                    </td>`;
+                tbody.appendChild(tr);
+            });
+        }
+
+        
+        function setFiltroFecha(modo) {
+            const hoy = new Date();
+            const ymd = d => d.toISOString().slice(0,10);
+            if (modo === 'hoy') {
+                document.getElementById('filtroFechaDesde').value = ymd(hoy);
+                document.getElementById('filtroFechaHasta').value = ymd(hoy);
+            } else if (modo === 'manana') {
+                const m = new Date(hoy); m.setDate(m.getDate()+1);
+                document.getElementById('filtroFechaDesde').value = ymd(m);
+                document.getElementById('filtroFechaHasta').value = ymd(m);
+            } else if (modo === 'mes') {
+                const d1 = new Date(hoy.getFullYear(), hoy.getMonth(), 1);
+                const d2 = new Date(hoy.getFullYear(), hoy.getMonth()+1, 0);
+                document.getElementById('filtroFechaDesde').value = ymd(d1);
+                document.getElementById('filtroFechaHasta').value = ymd(d2);
+            } else {
+                document.getElementById('filtroFechaDesde').value = '';
+                document.getElementById('filtroFechaHasta').value = '';
+            }
+            filtrarPacientes();
+        }
+        function pasaFiltroFecha(p) {
+            const desde = document.getElementById('filtroFechaDesde') ? document.getElementById('filtroFechaDesde').value : '';
+            const hasta = document.getElementById('filtroFechaHasta') ? document.getElementById('filtroFechaHasta').value : '';
+            if (!desde && !hasta) return true;
+            const f = (p.fecha || '').slice(0,10);
+            if (!f) return false;
+            if (desde && f < desde) return false;
+            if (hasta && f > hasta) return false;
+            return true;
+        }
+
+        function filtrarPacientes() {
+            renderizarTabla(listaPacientesGlobal);
+            const desde = document.getElementById('filtroFechaDesde')?.value || '';
+            const hasta = document.getElementById('filtroFechaHasta')?.value || '';
+            const el = document.getElementById('resumenFiltroFecha');
+            if (el) {
+                const n = listaPacientesGlobal.filter(p => {
+                    if (typeof filtroActual !== 'undefined' && filtroActual === 'pendientes' && p.asistio !== 'Pendiente' && p.asistio !== 'Pendiente') {}
+                    return pasaFiltroFecha(p);
+                }).length;
+                if (desde || hasta) el.textContent = (desde||'…') + ' → ' + (hasta||'…');
+                else el.textContent = '';
+            }
+        }
+        function cambiarFiltro(f, btn) {
+            filtroActual = f;
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            renderizarTabla(listaPacientesGlobal);
+        }
+
+        function editarPaciente(id) {
+            fetch(`backend/nutricion.php?action=obtener&id=${id}`)
+                .then(r => r.json())
+                .then(resultado => {
+                    if (resultado.status !== 'success') { alert(resultado.message); return; }
+                    let p = resultado.data;
+                    document.getElementById('paciente_id').value = p.id;
+                    document.getElementById('fecha').value = p.fecha || '';
+                    document.getElementById('hora').value = p.hora || '';
+                    document.getElementById('nombre').value = p.nombre || '';
+                    document.getElementById('telefono').value = p.telefono || '';
+                    document.getElementById('peso').value = p.peso || '';
+                    document.getElementById('talla').value = p.talla || '';
+                    document.getElementById('imc').value = p.imc || '';
+                    document.getElementById('objetivo').value = p.objetivo || '';
+                    document.getElementById('plan_alimenticio').value = p.plan_alimenticio || '';
+                    document.getElementById('nota_especial').value = p.nota_especial || '';
+                    document.getElementById('precio_pagar').value = p.precio_pagar || 0;
+                    document.getElementById('pago').value = p.pago || 0;
+                    document.getElementById('asistio').value = p.asistio || 'Pendiente';
+                    document.getElementById('monto_descuento').value = p.monto_descuento || 0;
+                    document.getElementById('tipo_descuento_nutri').value = p.tipo_descuento_nutri || 'ninguno';
+                    document.getElementById('sesiones_rojas_confirmadas').checked = Number(p.sesiones_rojas_confirmadas) === 1;
+                    document.getElementById('familiar_directiva').checked = Number(p.familiar_directiva) === 1;
+                    document.getElementById('fitline_comprobante').checked = Number(p.fitline_comprobante) === 1;
+                    actualizarOpcionesConvenioNutri();
+                    calcularIMC();
+                    document.getElementById('modalTitulo').textContent = 'Editar Paciente de Nutrición';
+                    cargarServiciosCheckboxes(p.servicios_ids || []);
+                    calcularCambio();
+                    document.getElementById('modalPaciente').style.display = 'flex';
+                });
+        }
+
+                function guardarPaciente(e) {
+            e.preventDefault();
+            // Recolectar días de seguimiento si aplica
+            if (document.getElementById('es_seguimiento_2sem').checked) {
+                let dias = [];
+                document.querySelectorAll('.dia-seg-nutri:checked').forEach(cb => dias.push(cb.value));
+                if (dias.length === 0) {
+                    alert('Selecciona al menos un día para el seguimiento de 2 semanas.');
+                    return;
+                }
+                document.getElementById('dias_seguimiento_nutri').value = dias.join(',');
+            }
+            let formData = new FormData(document.getElementById('formPaciente'));
+
+            // Quitar cualquier servicios_ids[] que haya entrado del form
+            formData.delete('servicios_ids[]');
+
+            // Agregar solo una vez los checkboxes marcados
+            document.querySelectorAll('input[name="servicios_ids[]"]:checked').forEach(cb => {
+                formData.append('servicios_ids[]', cb.value);
+            });
+
+            fetch('backend/nutricion.php', { method: 'POST', body: formData })
+                .then(r => r.json())
+                .then(resultado => {
+                    if (resultado.status === 'success') {
+                        alert(resultado.message);
+                        cerrarModal();
+                        cargarPacientes();
+                    } else {
+                        alert('Error: ' + resultado.message);
+                    }
+                })
+                .catch(err => alert('Error de red: ' + err));
+        }
+
+        function eliminarPaciente(id) {
+            if (!confirm('¿Eliminar este registro de nutrición?')) return;
+            fetch(`backend/nutricion.php?action=eliminar&id=${id}`, { method: 'DELETE' })
+                .then(r => r.json())
+                .then(resultado => {
+                    if (resultado.status === 'success') {
+                        alert(resultado.message);
+                        cargarPacientes();
+                    } else {
+                        alert('Error: ' + resultado.message);
+                    }
+                });
+        }
+
+        function verInfoSQLPaciente(id) {
+            fetch(`backend/nutricion.php?action=obtener_detalle&id=${id}`)
+                .then(r => r.json())
+                .then(resultado => {
+                    if (resultado.status !== 'success') {
+                        alert('No se pudo cargar el expediente');
+                        return;
+                    }
+                    let d = resultado.data;
+                    let cambioCalc = parseFloat(d.pago || 0) - parseFloat(d.precio_pagar || 0);
+                    if (cambioCalc < 0) cambioCalc = 0;
+                    let serviciosTxt = d.servicios || (d.servicios_detalle ? d.servicios_detalle.map(s => s.nombre || s.fisioterapia || '').join(', ') : '—');
+                    document.getElementById('contenidoInfoSQL').innerHTML = `
+                        <div style="background:#fff8f0;border:1px solid #ffe0b2;border-radius:8px;padding:15px;margin-bottom:15px;">
+                            <h4 style="margin:0 0 8px;color:#e65100;"><i class="fa-solid fa-user"></i> Datos del paciente</h4>
+                            <p style="margin:4px 0;"><strong>Nombre:</strong> ${d.nombre || '—'}</p>
+                            <p style="margin:4px 0;"><strong>Teléfono:</strong> ${d.telefono || '—'}</p>
+                            <p style="margin:4px 0;"><strong>Fecha / Hora:</strong> ${d.fecha || '—'} ${d.hora || ''}</p>
+                            <p style="margin:4px 0;"><strong>Asistencia:</strong> ${d.asistio || '—'}</p>
+                        </div>
+                        <div style="background:#f8f9fa;border:1px solid #e9ecef;border-radius:8px;padding:15px;margin-bottom:15px;">
+                            <h4 style="margin:0 0 8px;color:#34495e;"><i class="fa-solid fa-weight-scale"></i> Antropometría y plan</h4>
+                            <p style="margin:4px 0;"><strong>Peso:</strong> ${d.peso ? d.peso + ' kg' : '—'} &nbsp; <strong>Talla:</strong> ${d.talla ? d.talla + ' m' : '—'}</p>
+                            <p style="margin:4px 0;"><strong>IMC:</strong> ${d.imc || '—'}</p>
+                            <p style="margin:4px 0;"><strong>Objetivo:</strong> ${d.objetivo || '—'}</p>
+                            <p style="margin:4px 0;"><strong>Plan alimenticio:</strong> ${d.plan_alimenticio || '—'}</p>
+                            <p style="margin:4px 0;"><strong>Servicios:</strong> ${serviciosTxt}</p>
+                        </div>
+                        <div style="background:#e8f5e9;border:1px solid #c8e6c9;border-radius:8px;padding:15px;margin-bottom:15px;">
+                            <h4 style="margin:0 0 8px;color:#2e7d32;"><i class="fa-solid fa-dollar-sign"></i> Pagos y descuentos</h4>
+                            <p style="margin:4px 0;"><strong>Precio a pagar:</strong> $${parseFloat(d.precio_pagar||0).toFixed(2)}</p>
+                            <p style="margin:4px 0;"><strong>Pago recibido:</strong> $${parseFloat(d.pago||0).toFixed(2)}</p>
+                            <p style="margin:4px 0;"><strong>Cambio:</strong> $${cambioCalc.toFixed(2)}</p>
+                            <p style="margin:4px 0;"><strong>Descuento:</strong> $${parseFloat(d.monto_descuento||0).toFixed(2)}</p>
+                            <p style="margin:4px 0;"><strong>Cupón:</strong> ${d.cupon || 'Ninguno'}</p>
+                        </div>
+                        <div style="background:#f8f9fa;border:1px solid #e9ecef;border-radius:8px;padding:15px;">
+                            <h4 style="margin:0 0 5px;color:#34495e;"><i class="fa-solid fa-comment-medical"></i> Notas</h4>
+                            <p style="margin:0;color:#555;">${d.nota_especial || 'Ninguna nota registrada.'}</p>
+                        </div>
+                    `;
+                    modalInfoSQL.style.display = 'flex';
+                })
+                .catch(err => console.error(err));
+        }
+
+        window.onclick = function(e) {
+            if (e.target === document.getElementById('modalPaciente')) cerrarModal();
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BRIMA - Servicios de Nutrición</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles/fisiostyles.css">
+    <style>
+        :root { --primary-color: #e65100; --primary-light: #ef6c00; --primary-dark: #bf360c; --bg-color: #fff8f0; }
+        body { background-color: var(--bg-color); }
+        header h1 { color: var(--primary-dark); }
+        .btn { background-color: var(--primary-color); }
+        .btn:hover { background-color: var(--primary-light); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fa-solid fa-apple-whole"></i> Catálogo de Servicios - Nutrición</h1>
+            <div>
+                <a href="nutricion.html" class="btn" style="background-color: #7f8c8d; margin-right: 10px; text-decoration: none; display: inline-block;"><i class="fa-solid fa-arrow-left"></i> Volver a Pacientes</a>
+                <button class="btn" onclick="abrirModalServicio()"><i class="fa-solid fa-plus"></i> Nuevo Servicio</button>
+            </div>
+        </header>
+
+        <div class="controls-card">
+            <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="inputBuscarServicio" placeholder="Buscar servicio..." onkeyup="buscarServicios()">
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre del Servicio</th>
+                        <th>Precio</th>
+                        <th>Descripción</th>
+                        <th>Color</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaServiciosBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="modal" id="modalServicio">
+        <div class="modal-content" style="max-width: 500px;">
+            <div class="modal-header">
+                <h2 id="modalTituloServicio">Nuevo Servicio de Nutrición</h2>
+                <button class="close-modal" onclick="cerrarModalServicio()">&times;</button>
+            </div>
+            <form id="formServicio">
+                <input type="hidden" id="servicioId" name="id" value="">
+                <div class="form-group">
+                    <label>Nombre *</label>
+                    <input type="text" id="nombre" name="nombre" required>
+                </div>
+                <div class="form-group">
+                    <label>Precio ($)</label>
+                    <input type="number" id="precio" name="precio" step="0.01" min="0" value="0" required>
+                </div>
+                <div class="form-group">
+                    <label>Color del servicio *</label>
+                    <select id="color" name="color" required>
+                        <option value="rojo">Rojo</option><option value="azul">Azul</option><option value="verde">Verde</option><option value="amarillo">Amarillo</option><option value="rosa">Rosa</option><option value="morado">Morado</option><option value="gris">Gris</option>
+                    </select>
+                    <small>El color rojo identifica los servicios considerados para el convenio de clínica.</small>
+                </div>
+                <div class="form-group">
+                    <label>Descripción</label>
+                    <input type="text" id="descripcion" name="descripcion">
+                </div>
+                <div style="text-align: right; margin-top: 15px;">
+                    <button type="button" class="btn" style="background:#95a5a6;" onclick="cerrarModalServicio()">Cancelar</button>
+                    <button type="submit" class="btn"><i class="fa-solid fa-save"></i> Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            cargarServicios();
+            document.getElementById('formServicio').addEventListener('submit', guardarServicio);
+        });
+
+        function cargarServicios() {
+            fetch('backend/servicios_nutricion.php?action=listar')
+                .then(r => r.json())
+                .then(res => {
+                    let tbody = document.getElementById('tablaServiciosBody');
+                    tbody.innerHTML = '';
+                    if (res.status !== 'success' || !res.data.length) {
+                        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#7f8c8d;">No hay servicios</td></tr>';
+                        return;
+                    }
+                    res.data.forEach(s => {
+                        let tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td>${s.id}</td>
+                            <td><strong>${s.nombre}</strong></td>
+                            <td>$${parseFloat(s.precio).toFixed(2)}</td>
+                            <td><small>${s.descripcion || '-'}</small></td>
+                            <td><span style="display:inline-block;padding:4px 9px;border-radius:12px;background:${({rojo:'#e74c3c',azul:'#3498db',verde:'#27ae60',amarillo:'#f1c40f',rosa:'#fd79a8',morado:'#9b59b6',gris:'#95a5a6'}[s.color]||'#e74c3c')};color:white">${s.color || 'rojo'}</span></td>
+                            <td>
+                                <button class="btn" style="padding:4px 8px;font-size:12px;background:#3498db;" onclick="editarServicio(${s.id}, ${JSON.stringify(s.nombre).replace(/"/g, '&quot;')}, ${s.precio}, ${JSON.stringify(s.descripcion||'').replace(/"/g, '&quot;')}, ${JSON.stringify(s.color||'rojo').replace(/"/g, '&quot;')})"><i class="fa-solid fa-pen"></i></button>
+                                <button class="btn" style="padding:4px 8px;font-size:12px;background:#e74c3c;" onclick="eliminarServicio(${s.id})"><i class="fa-solid fa-trash"></i></button>
+                            </td>`;
+                        tbody.appendChild(tr);
+                    });
+                });
+        }
+
+        function abrirModalServicio() {
+            document.getElementById('formServicio').reset();
+            document.getElementById('servicioId').value = '';
+            document.getElementById('modalTituloServicio').textContent = 'Nuevo Servicio de Nutrición';
+            document.getElementById('modalServicio').style.display = 'flex';
+        }
+        function cerrarModalServicio() { document.getElementById('modalServicio').style.display = 'none'; }
+
+        function editarServicio(id, nombre, precio, descripcion, color) {
+            document.getElementById('servicioId').value = id;
+            document.getElementById('nombre').value = nombre;
+            document.getElementById('precio').value = precio;
+            document.getElementById('descripcion').value = descripcion;
+            document.getElementById('color').value = color || 'rojo';
+            document.getElementById('modalTituloServicio').textContent = 'Editar Servicio';
+            document.getElementById('modalServicio').style.display = 'flex';
+        }
+
+        function guardarServicio(e) {
+            e.preventDefault();
+            let fd = new FormData(document.getElementById('formServicio'));
+            fetch('backend/servicios_nutricion.php', { method: 'POST', body: fd })
+                .then(r => r.json())
+                .then(res => {
+                    if (res.status === 'success') { alert(res.message); cerrarModalServicio(); cargarServicios(); }
+                    else alert('Error: ' + res.message);
+                });
+        }
+
+        function eliminarServicio(id) {
+            if (!confirm('¿Eliminar este servicio?')) return;
+            fetch(`backend/servicios_nutricion.php?action=eliminar&id=${id}`, { method: 'DELETE' })
+                .then(r => r.json())
+                .then(res => {
+                    if (res.status === 'success') cargarServicios();
+                    else alert(res.message);
+                });
+        }
+
+        function buscarServicios() {
+            let f = document.getElementById('inputBuscarServicio').value.toLowerCase();
+            document.querySelectorAll('#tablaServiciosBody tr').forEach(fila => {
+                fila.style.display = fila.innerText.toLowerCase().includes(f) ? '' : 'none';
+            });
+        }
+    </script>
+</body>
+</html>

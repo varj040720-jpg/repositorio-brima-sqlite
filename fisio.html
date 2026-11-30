@@ -1,0 +1,1594 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BRIMA - Gestión de Fisioterapia</title>
+    <!-- Google Fonts & FontAwesome para iconos -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Archivo CSS externo en la carpeta styles -->
+    <link rel="stylesheet" href="styles/fisiostyles.css">
+</head>
+<body>
+
+    <div class="container">
+        <!-- Navegación entre módulos -->
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 15px;">
+            <a href="index.html" style="padding: 6px 14px; border-radius: 6px; text-decoration: none; font-size: 13px; font-weight: 500; color: white; background: #546e7a;"><i class="fa-solid fa-house"></i> Inicio</a>
+            <a href="fisio.html" style="padding: 6px 14px; border-radius: 6px; text-decoration: none; font-size: 13px; font-weight: 500; color: white; background: #2e7d32;"><i class="fa-solid fa-hand-holding-medical"></i> Fisio</a>
+            <a href="medicina.html" style="padding: 6px 14px; border-radius: 6px; text-decoration: none; font-size: 13px; font-weight: 500; color: white; background: #1565c0;"><i class="fa-solid fa-stethoscope"></i> Medicina</a>
+            <a href="nutricion.html" style="padding: 6px 14px; border-radius: 6px; text-decoration: none; font-size: 13px; font-weight: 500; color: white; background: #e65100;"><i class="fa-solid fa-apple-whole"></i> Nutrición</a>
+            <a href="cupones.html" style="padding: 6px 14px; border-radius: 6px; text-decoration: none; font-size: 13px; font-weight: 500; color: white; background: #f39c12;"><i class="fa-solid fa-ticket"></i> Cupones</a>
+            <a href="calendario.html" style="padding: 6px 14px; border-radius: 6px; text-decoration: none; font-size: 13px; font-weight: 500; color: white; background: #00897b;"><i class="fa-solid fa-calendar"></i> Calendario</a>
+            <a href="reportes.html" style="padding: 6px 14px; border-radius: 6px; text-decoration: none; font-size: 13px; font-weight: 500; color: white; background: #6a1b9a;"><i class="fa-solid fa-chart-line"></i> Reportes</a>
+        </div>
+
+        <!-- Encabezado -->
+        <header>
+            <h1><i class="fa-solid fa-notes-medical"></i> BRIMA Fisioterapia <span style="display:inline-block;background:#2e7d32;color:white;font-size:11px;padding:2px 8px;border-radius:4px;margin-left:8px;">FISIO</span></h1>
+            <div>
+                <a href="servicios.html" class="btn" style="background-color: #3498db; margin-right: 10px; text-decoration: none; display: inline-block;"><i class="fa-solid fa-hand-holding-medical"></i> Servicios</a>
+                <button class="btn" onclick="abrirModalRegistro()"><i class="fa-solid fa-plus"></i> Nuevo Paciente</button>
+            </div>
+        </header>
+
+        <!-- Controles, Búsqueda y Filtros de Estado -->
+        <div class="controls-card" style="display: flex; flex-wrap: wrap; gap: 15px; justify-content: space-between; align-items: center; background: white; padding: 15px; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
+            <div class="search-box" style="flex: 1; min-width: 250px;">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="inputBuscar" placeholder="Buscar por paciente, teléfono o servicio..." onkeyup="filtrarPacientes()">
+            </div>
+            
+            <!-- Botones de Filtro Rápido -->
+            <div class="filter-buttons" style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <button class="btn filter-btn active" onclick="cambiarFiltro('todos', this)" style="background: #34495e; font-size: 13px; padding: 6px 12px;">Todos</button>
+                <button class="btn filter-btn" onclick="cambiarFiltro('pendientes', this)" style="background: #e67e22; font-size: 13px; padding: 6px 12px;"><i class="fa-solid fa-clock"></i> Pendientes / Futuros</button>
+                <button class="btn filter-btn" onclick="cambiarFiltro('geriatrico', this)" style="background: #9b59b6; font-size: 13px; padding: 6px 12px;"><i class="fa-solid fa-hands-holding-child"></i> Taller Geriátrico (Fijos)</button>
+            </div>
+        </div>
+
+        <!-- Tabla de Datos -->
+        
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px;padding:12px;background:#fff;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.06);">
+            <label style="font-size:13px;font-weight:500;color:#546e7a;">Fecha:</label>
+            <input type="date" id="filtroFechaDesde" onchange="filtrarPacientes()" style="padding:6px 10px;border:1px solid #ced4da;border-radius:6px;">
+            <span style="color:#90a4ae;">→</span>
+            <input type="date" id="filtroFechaHasta" onchange="filtrarPacientes()" style="padding:6px 10px;border:1px solid #ced4da;border-radius:6px;">
+            <button type="button" class="btn" style="background:#00897b;font-size:12px;padding:6px 12px;" onclick="setFiltroFecha('hoy')">Hoy</button>
+            <button type="button" class="btn" style="background:#00897b;font-size:12px;padding:6px 12px;" onclick="setFiltroFecha('manana')">Mañana</button>
+            <button type="button" class="btn" style="background:#00897b;font-size:12px;padding:6px 12px;" onclick="setFiltroFecha('mes')">Este mes</button>
+            <button type="button" class="btn" style="background:#78909c;font-size:12px;padding:6px 12px;" onclick="setFiltroFecha('todas')">Todas</button>
+            <span id="resumenFiltroFecha" style="font-size:13px;color:#37474f;font-weight:500;margin-left:8px;"></span>
+        </div>
+<div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Fecha / Hora</th>
+                        <th>Paciente / Tipo</th>
+                        <th>Teléfono</th>
+                        <th>Servicios</th>
+                        <th>Precio / Pago</th>
+                        <th>Asistencia</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaPacientesBody">
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Modal para Registrar / Modificar Paciente -->
+    <div class="modal" id="modalPaciente">
+        <div class="modal-content" style="width: 95%; max-width: 1200px;">
+            <div class="modal-header">
+                <h2 id="modalTitulo">Registrar Paciente / Cita</h2>
+                <button class="close-modal" onclick="cerrarModal()">&times;</button>
+            </div>
+            <form id="formPaciente">
+                <input type="hidden" id="pacienteId" name="id">
+                
+                <!-- Campo oculto para guardar el monto del descuento automático -->
+                <input type="hidden" id="monto_descuento" name="monto_descuento" value="0.00">
+
+                <div class="form-grid">
+                    
+                    <!-- Tipo de Paciente (Normal, Geriátrico Fijo o Seguimiento) -->
+                    <div class="form-group full-width" style="background: #f1f2f6; padding: 10px; border-radius: 6px;">
+                        <label style="font-weight: bold; color: #2c3e50;"><i class="fa-solid fa-id-card"></i> Clasificación del Paciente</label>
+                        <select id="tipo_paciente" name="tipo_paciente" onchange="toggleCamposEspeciales()" style="padding: 8px; border-radius: 6px; border: 1px solid #ced4da; width: 100%; margin-top: 5px;">
+                            <option value="Normal">Paciente Regular / Valoración / Terapia Única</option>
+                            <option value="Geriatrico_Fijo">Paciente Fijo - Taller Geriátrico (Adulto Mayor)</option>
+                            <option value="Seguimiento">Seguimiento (calendario de terapias 1 a 4 semanas)</option>
+                        </select>
+                    </div>
+
+                    <!-- Días Fijos (Solo visible si es geriátrico fijo) -->
+                    <div class="form-group full-width" id="seccionDiasFijos" style="display: none; background: #e8f4f8; padding: 10px; border-radius: 6px; border: 1px dashed #3498db;">
+                        <label style="font-weight: bold; color: #2980b9;"><i class="fa-solid fa-calendar-days"></i> Días Fijos Asignados al Taller</label>
+                        <input type="text" id="dias_fijos" name="dias_fijos" placeholder="Ej: Lunes, Miércoles, Viernes">
+                        <small style="color: #7f8c8d;">Indique los días recurrentes que asiste el adulto mayor.</small>
+                    </div>
+
+                    <!-- Sección Seguimiento flexible (1 a 4 semanas) -->
+                    <div class="form-group full-width" id="seccionSeguimiento2Sem" style="display: none; background: #fef9e7; padding: 12px; border-radius: 6px; border: 1px dashed #f39c12;">
+                        <label style="font-weight: bold; color: #b9770e;"><i class="fa-solid fa-calendar-check"></i> Calendario de Seguimiento</label>
+                        <p style="margin: 6px 0 10px; font-size: 13px; color: #7f8c8d;">La fecha de abajo será el <strong>inicio</strong>. Elige cuántas semanas y los días. Luego revisa si hay choques antes de guardar.</p>
+                        <div style="margin-bottom: 10px; display:flex; flex-wrap:wrap; gap:12px; align-items:center;">
+                            <div>
+                                <label style="font-size:13px;font-weight:600;">Duración:</label>
+                                <select id="semanas_seguimiento" name="semanas_seguimiento" style="padding:6px 10px;border-radius:6px;border:1px solid #ced4da;margin-left:6px;">
+                                    <option value="1">1 semana</option>
+                                    <option value="2" selected>2 semanas</option>
+                                    <option value="3">3 semanas</option>
+                                    <option value="4">4 semanas</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label style="font-size:13px;font-weight:600;">Hora del bloque:</label>
+                                <select id="hora_seguimiento_preview" style="padding:6px 10px;border-radius:6px;border:1px solid #ced4da;margin-left:6px;">
+                                    <option value="16:00">16:00</option>
+                                    <option value="16:30">16:30</option>
+                                    <option value="17:00">17:00</option>
+                                    <option value="17:30">17:30</option>
+                                    <option value="09:00">09:00</option>
+                                    <option value="09:30">09:30</option>
+                                    <option value="10:00">10:00</option>
+                                    <option value="10:30">10:30</option>
+                                    <option value="11:00">11:00</option>
+                                    <option value="11:30">11:30</option>
+                                    <option value="12:00">12:00</option>
+                                    <option value="12:30">12:30</option>
+                                    <option value="13:00">13:00</option>
+                                    <option value="15:00">15:00</option>
+                                    <option value="15:30">15:30</option>
+                                    <option value="18:00">18:00</option>
+                                    <option value="18:30">18:30</option>
+                                    <option value="19:00">19:00</option>
+                                    <option value="19:30">19:30</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 8px;">
+                            <label style="display:flex;align-items:center;gap:4px;font-size:13px;"><input type="checkbox" class="dia-seg" value="1" onchange="actualizarTerapiasPorDia()"> Lunes</label>
+                            <label style="display:flex;align-items:center;gap:4px;font-size:13px;"><input type="checkbox" class="dia-seg" value="2" onchange="actualizarTerapiasPorDia()"> Martes</label>
+                            <label style="display:flex;align-items:center;gap:4px;font-size:13px;"><input type="checkbox" class="dia-seg" value="3" onchange="actualizarTerapiasPorDia()"> Miércoles</label>
+                            <label style="display:flex;align-items:center;gap:4px;font-size:13px;"><input type="checkbox" class="dia-seg" value="4" onchange="actualizarTerapiasPorDia()"> Jueves</label>
+                            <label style="display:flex;align-items:center;gap:4px;font-size:13px;"><input type="checkbox" class="dia-seg" value="5" onchange="actualizarTerapiasPorDia()"> Viernes</label>
+                            <label style="display:flex;align-items:center;gap:4px;font-size:13px;"><input type="checkbox" class="dia-seg" value="6" onchange="actualizarTerapiasPorDia()"> Sábado</label>
+                        </div>
+                        <div id="terapiasPorDiaBox" style="display:none; margin:10px 0; background:#fff8e1; border:1px solid #ffe082; border-radius:8px; padding:12px;">
+                            <p style="margin:0 0 8px; font-size:13px; font-weight:600; color:#f57f17;"><i class="fa-solid fa-hand-holding-medical"></i> Terapias por día <small style="font-weight:400;color:#7f8c8d;">(pueden ser distintas cada día)</small></p>
+                            <div id="terapiasPorDiaContenedor"></div>
+                            <small style="color:#7f8c8d;display:block;margin-top:6px;">Si dejas un día sin terapias, se usarán las del formulario principal.</small>
+                        </div>
+                        <div style="margin:10px 0;">
+                            <button type="button" class="btn" style="background:#e67e22;color:white;font-size:13px;" onclick="previsualizarSeguimiento()">
+                                <i class="fa-solid fa-eye"></i> Ver citas y detectar choques
+                            </button>
+                        </div>
+                        <div id="previewSeguimiento" style="display:none; background:#fff; border:1px solid #f0c36d; border-radius:6px; padding:10px; margin-top:8px; max-height:220px; overflow-y:auto; font-size:13px;"></div>
+                        <input type="hidden" id="dias_seguimiento" name="dias_seguimiento" value="">
+                        <input type="hidden" id="servicios_por_dia_json" name="servicios_por_dia_json" value="">
+                        <small style="color: #b9770e; display:block; margin-top:6px;">Marca los días y elige las terapias de cada uno. Usa la vista previa antes de guardar.</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Fecha de Cita / Sesión</label>
+                        <input type="date" id="fecha" name="fecha" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Hora <small style="font-weight:400;color:#607d8b;">(habitual + especiales + otra por petición de la terapeuta)</small></label>
+                        <select id="hora_select" style="padding: 10px; border-radius: 6px; border: 1px solid #ced4da; width: 100%;" onchange="onHoraSelectChange()">
+                            <option value="">— Selecciona hora —</option>
+                            <optgroup label="Horario habitual de la terapeuta">
+                                <option value="16:00">16:00 (4:00 pm) — Habitual</option>
+                                <option value="16:30">16:30 (4:30 pm)</option>
+                                <option value="17:00">17:00 (5:00 pm) — Habitual</option>
+                                <option value="17:30">17:30 (5:30 pm)</option>
+                            </optgroup>
+                            <optgroup label="Horas especiales (autorizadas por la terapeuta)">
+                                <option value="09:00">09:00</option>
+                                <option value="09:30">09:30</option>
+                                <option value="10:00">10:00</option>
+                                <option value="10:30">10:30</option>
+                                <option value="11:00">11:00</option>
+                                <option value="11:30">11:30</option>
+                                <option value="12:00">12:00</option>
+                                <option value="12:30">12:30</option>
+                                <option value="13:00">13:00</option>
+                                <option value="13:30">13:30</option>
+                                <option value="15:00">15:00</option>
+                                <option value="15:30">15:30</option>
+                                <option value="18:00">18:00</option>
+                                <option value="18:30">18:30</option>
+                                <option value="19:00">19:00</option>
+                                <option value="19:30">19:30</option>
+                            </optgroup>
+                            <optgroup label="Otra hora (petición de la terapeuta)">
+                                <option value="otra">Otra hora personalizada…</option>
+                            </optgroup>
+                        </select>
+                        <div id="horaOtraBox" style="display:none; margin-top:8px;">
+                            <label style="font-size:13px;font-weight:600;color:#e65100;">Escribe la hora exacta (ej. 17:45):</label>
+                            <input type="time" id="hora_otra" style="padding:8px; border-radius:6px; border:1px solid #ef6c00; width:100%; margin-top:4px;" onchange="syncHoraFinal()">
+                        </div>
+                        <input type="hidden" id="hora" name="hora" value="">
+                        <small style="color:#e67e22;display:block;margin-top:4px;"><i class="fa-solid fa-triangle-exclamation"></i> Las horas fuera de 16:00/17:00 son por petición de la terapeuta. Puedes usar 5:30, 4:30 u otra hora exacta.</small>
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Nombre Completo del Paciente *</label>
+                        <input type="text" id="nombre" name="nombre" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Teléfono (WhatsApp)</label>
+                        <input type="text" id="telefono" name="telefono" placeholder="10 dígitos">
+                    </div>
+                    <div class="form-group">
+                        <label>Estado de la Cita</label>
+                        <select id="asistio" name="asistio">
+                            <option value="Pendiente">Pendiente / Por venir</option>
+                            <option value="Sí">Sí (Asistió / Atendido)</option>
+                            <option value="No">No se presentó</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Selección de Múltiples Servicios con Código de Colores -->
+                    <div class="form-group full-width">
+                        <label>Servicios a Aplicar o Valoración *</label>
+                        <div id="contenedorServiciosCheckboxes" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; background: #f8f9fa; padding: 12px; border-radius: 6px; border: 1px solid #ced4da; max-height: 180px; overflow-y: auto;">
+                            <small style="color: #7f8c8d;">Cargando servicios...</small>
+                        </div>
+                    </div>
+
+                    <!-- Selector de Descuento / Cortesía -->
+                    <div class="form-group full-width">
+                        <label><i class="fa-solid fa-tag" style="color: #27ae60;"></i> Servicio / Concepto con Cortesía o Descuento Aplicado:</label>
+                        <select id="servicio_descuento_id" name="servicio_descuento_id" onchange="selectDescuentoCambiadoManualmente = true;" style="padding: 10px; border-radius: 6px; border: 1px solid #ced4da; width: 100%;">
+                            <option value="">-- Ninguno --</option>
+                        </select>
+                        <small style="color: #7f8c8d;">Cálculo automático: 1 Servicio Principal (Rojo o Azul) + 2 Terapias de Apoyo (50% de rebaja en el Principal) o 1 Principal + 3 o más Terapias (100% de cortesía en la terapia más económica, sin tocar el valor del Principal).</small>
+                    </div>
+
+                    <!-- Convenio de descuento: familiar o clínica -->
+                    <div class="form-group full-width" id="seccionFamiliar" style="background:#e8f0fe;padding:12px;border-radius:8px;border:1px solid #90caf9;display:none;">
+                        <label for="tipo_convenio" style="font-weight:bold;color:#174a7e;"><i class="fa-solid fa-handshake"></i> Tipo de convenio / descuento</label>
+                        <select id="tipo_convenio" name="tipo_convenio" onchange="aplicarReglasDeNegocioYPrecios()" style="padding:10px;border-radius:6px;border:1px solid #ced4da;width:100%;margin-top:6px;">
+                            <option value="ninguno">Sin convenio especial</option>
+                            <option value="familiar">Familiar: 50% de descuento al servicio principal rojo o azul</option>
+                            <option value="clinica">Clínica: con 4 o más servicios, se bonifica el servicio de menor precio (excepto el principal)</option>
+                        </select>
+                        <small id="ayudaConvenio" style="color:#315b7d;display:block;margin-top:5px;line-height:1.5;">Selecciona el convenio que corresponde. El sistema mostrará el cálculo antes de guardar.</small>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label>Nota Especial / Tratamiento / Observaciones</label>
+                        <input type="text" id="nota_especial" name="nota_especial" placeholder="Ej: Valoración funcional realizada...">
+                    </div>
+
+                                        <!-- Campo de Cupón (solo folios registrados en BD) -->
+                    <div class="form-group full-width" style="background: #fff3cd; padding: 12px; border-radius: 6px; border: 2px dashed #f39c12;">
+                        <label style="font-weight: bold; color: #856404;">
+                            <i class="fa-solid fa-ticket"></i> Cupón de Descuento (folio registrado)
+                        </label>
+                        <div style="display: flex; gap: 8px; margin-top: 6px;">
+                            <input type="text" id="cupon" name="cupon" maxlength="20" placeholder="Ej: ABC12" 
+                                style="flex: 1; padding: 8px; border-radius: 6px; border: 1px solid #ced4da; text-transform: uppercase; font-weight: bold; letter-spacing: 2px;"
+                                oninput="this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g,''); validarCuponEnVivo();">
+                            <button type="button" class="btn" style="background: #f39c12; color: white;" onclick="validarCuponEnVivo(true)">
+                                <i class="fa-solid fa-check"></i> Validar
+                            </button>
+                        </div>
+                        <small id="mensajeCupon" style="display: block; margin-top: 6px; font-weight: bold;"></small>
+                        <small style="color: #856404; display: block; margin-top: 4px;">
+                            Solo se aceptan cupones registrados. Descuenta el servicio autorizado del folio. <a href="cupones.html" style="color:#d68910;">Registrar cupones</a>
+                        </small>
+                    </div>
+
+
+                    <div class="form-group">
+                        <label>Precio a Pagar</label>
+                        <input type="number" step="0.01" id="precio_pagar" name="precio_pagar" value="0.00">
+                        <small id="resumenPreciosAutomaticos" style="display:block;margin-top:6px;padding:8px;background:#f1f8e9;border-left:3px solid #558b2f;border-radius:4px;color:#33691e;line-height:1.5;">Selecciona servicios para ver el cálculo automático.</small>
+                    </div>
+                    <div class="form-group full-width" style="background:#fff3e0;padding:10px;border-radius:6px;border:1px dashed #ef6c00;">
+                        <label style="font-weight:bold;color:#e65100;">
+                            <input type="checkbox" id="cargo_cambio_ultima_hora" onchange="aplicarCargoUltimaHora()">
+                            <i class="fa-solid fa-clock"></i> Cargo por cambio / cancelación de última hora
+                        </label>
+                        <div style="display:flex;gap:10px;align-items:center;margin-top:6px;">
+                            <label style="font-size:13px;">Monto extra:</label>
+                            <input type="number" step="0.01" id="monto_cargo_extra" value="300" style="width:100px;padding:6px;border-radius:6px;border:1px solid #ced4da;" onchange="aplicarCargoUltimaHora()">
+                            <small style="color:#bf360c;">Se suma al precio a pagar (ej. $300 si avisan el mismo día o muy tarde).</small>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Pago Recibido</label>
+                        <input type="number" step="0.01" id="pago" name="pago" value="0.00">
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Cambio / Cantidad a Regresar</label>
+                        <input type="number" step="0.01" id="cambio" readonly style="background-color: #e9ecef; cursor: not-allowed; font-weight: bold; color: var(--primary-dark);" value="0.00">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-danger" onclick="cerrarModal()">Cancelar</button>
+                    <button type="submit" class="btn">Guardar Cita</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Profesional de Auditoría y Expediente -->
+    <div id="modalInfoSQL" class="modal" style="display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.6); justify-content: center; align-items: center;">
+        <div class="modal-content" style="background: white; padding: 30px; border-radius: 12px; width: 600px; max-width: 92%; box-shadow: 0 8px 25px rgba(0,0,0,0.25);">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #f1f2f6; padding-bottom: 12px; margin-bottom: 20px;">
+                <h2 style="margin: 0; font-size: 20px; color: #2c3e50;"><i class="fa-solid fa-file-invoice-dollar" style="color: #3498db; margin-right: 8px;"></i> Expediente y Auditoría de Cita</h2>
+                <button onclick="cerrarModalInfoSQL()" style="background: none; border: none; font-size: 20px; cursor: pointer; color: #7f8c8d;"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            
+            <div id="contenidoInfoSQL" style="font-size: 14px; color: #2c3e50; line-height: 1.6; max-height: 450px; overflow-y: auto; padding-right: 5px;">
+                <!-- Se llena dinámicamente -->
+            </div>
+
+            <div style="text-align: right; margin-top: 25px; border-top: 1px solid #f1f2f6; padding-top: 15px;">
+                <button onclick="cerrarModalInfoSQL()" class="btn" style="background-color: #3498db; color: white; padding: 10px 20px; border: none; border-radius: 6px; cursor: pointer; font-weight: 500;">Entendido</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const modal = document.getElementById('modalPaciente');
+        const modalInfoSQL = document.getElementById('modalInfoSQL');
+        let listaPacientesGlobal = [];
+        let filtroActual = 'todos';
+        // Bandera para evitar que la alerta de conflicto se dispare en bucle
+        let mostrandoAlertaConflicto = false;
+        let esFamiliar = false; // compatibilidad con reglas existentes
+        let tipoConvenio = 'ninguno';
+
+        // Bandera para detectar si el usuario cambió manualmente el select de descuento
+        let selectDescuentoCambiadoManualmente = false;
+        let cuponValidado = false;
+        let cuponData = null;
+
+        document.addEventListener("DOMContentLoaded", function() {
+            cargarPacientes();
+            cargarServiciosCheckboxes();
+            // NUEVO: Hacer arrastrable el modal de paciente
+            hacerModalArrastrable('modalPaciente');
+            hacerModalArrastrable('modalInfoSQL');  // opcional
+        });
+
+
+        function validarCuponEnVivo(mostrarAlerta = false) {
+    let cupon = document.getElementById('cupon').value.trim().toUpperCase();
+    let mensaje = document.getElementById('mensajeCupon');
+    const pacienteIdEl = document.getElementById('pacienteId') || document.getElementById('paciente_id');
+    const pacienteId = pacienteIdEl ? pacienteIdEl.value : '';
+    
+    if (cupon === '') {
+        cuponValidado = false;
+        cuponData = null;
+        mensaje.textContent = '';
+        mensaje.style.color = '';
+        recalcularPrecioConCupon();
+        return;
+    }
+
+    if (!/^[A-Z0-9]{3,20}$/.test(cupon)) {
+        cuponValidado = false;
+        cuponData = null;
+        mensaje.textContent = '⚠️ Folio inválido (3-20 caracteres alfanuméricos).';
+        mensaje.style.color = '#e74c3c';
+        recalcularPrecioConCupon();
+        return;
+    }
+
+    let url = `backend/fisio.php?action=validar_cupon&cupon=${encodeURIComponent(cupon)}`;
+    if (pacienteId) url += `&paciente_id=${encodeURIComponent(pacienteId)}`;
+
+    fetch(url)
+        .then(response => response.json())
+        .then(resultado => {
+            if (resultado.status === 'success') {
+                cuponValidado = true;
+                cuponData = resultado.data || null;
+                mensaje.textContent = '✅ ' + resultado.message;
+                mensaje.style.color = '#27ae60';
+                // Marcar el servicio autorizado del cupón como el de descuento
+                if (cuponData && cuponData.servicio_id) {
+                    const sel = document.getElementById('servicio_descuento_id');
+                    if (sel) {
+                        sel.value = String(cuponData.servicio_id);
+                        selectDescuentoCambiadoManualmente = true;
+                    }
+                }
+                recalcularPrecioConCupon();
+                if (mostrarAlerta) alert('✅ ' + resultado.message);
+            } else {
+                cuponValidado = false;
+                cuponData = null;
+                mensaje.textContent = '❌ ' + resultado.message;
+                mensaje.style.color = '#e74c3c';
+                recalcularPrecioConCupon();
+                if (mostrarAlerta) alert('❌ ' + resultado.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error al validar cupón:', error);
+            cuponValidado = false;
+            cuponData = null;
+            recalcularPrecioConCupon();
+        });
+}
+
+// Ajusta el precio cuando hay un cupón válido: descuenta solo el servicio autorizado
+        function recalcularPrecioConCupon() {
+            document.getElementById('precio_pagar').readOnly = false;
+            document.getElementById('precio_pagar').style.background = '';
+            document.getElementById('pago').readOnly = false;
+            document.getElementById('pago').style.background = '';
+            aplicarReglasDeNegocioYPrecios();
+
+            if (!cuponValidado || !cuponData) {
+                if (typeof calcularCambio === 'function') calcularCambio();
+                return;
+            }
+
+            // IDs autorizados por el cupón (uno o varios)
+            const idsCupon = (cuponData.servicios_ids || [cuponData.servicio_id]).map(String).filter(Boolean);
+            const totalCupon = parseFloat(cuponData.servicios_total != null ? cuponData.servicios_total : cuponData.servicio_precio) || 0;
+            const msg = document.getElementById('mensajeCupon');
+
+            let faltantes = [];
+            idsCupon.forEach(id => {
+                const cb = document.querySelector('input[name="servicios_ids[]"][value="' + id + '"]');
+                if (!cb || !cb.checked) faltantes.push(id);
+            });
+
+            if (faltantes.length === idsCupon.length) {
+                if (msg) {
+                    msg.textContent = '⚠️ Cupón válido para: ' + (cuponData.servicio_nombre || 'servicios') + '. Selecciona al menos uno de esos servicios para aplicar el descuento.';
+                    msg.style.color = '#e67e22';
+                }
+                if (typeof calcularCambio === 'function') calcularCambio();
+                return;
+            }
+
+            // Restar precio de lista de cada servicio del cupón que esté seleccionado
+            let descontado = 0;
+            idsCupon.forEach(id => {
+                const cb = document.querySelector('input[name="servicios_ids[]"][value="' + id + '"]');
+                if (cb && cb.checked) {
+                    descontado += parseFloat(cb.getAttribute('data-precio')) || 0;
+                }
+            });
+
+            let precio = parseFloat(document.getElementById('precio_pagar').value) || 0;
+            let nuevo = Math.max(0, precio - descontado);
+            document.getElementById('precio_pagar').value = nuevo.toFixed(2);
+            document.getElementById('monto_descuento').value = descontado.toFixed(2);
+            if (msg) {
+                msg.textContent = '✅ Cupón aplicado: -$' + descontado.toFixed(2) + ' (' + (cuponData.servicio_nombre || '') + '). Total a pagar: $' + nuevo.toFixed(2);
+                msg.style.color = '#27ae60';
+            }
+            if (typeof calcularCambio === 'function') calcularCambio();
+        }
+
+        function toggleCamposEspeciales() {
+            let tipo = document.getElementById('tipo_paciente').value;
+            let seccionGer = document.getElementById('seccionDiasFijos');
+            let seccionSeg = document.getElementById('seccionSeguimiento2Sem');
+            seccionGer.style.display = (tipo === 'Geriatrico_Fijo') ? 'block' : 'none';
+            seccionSeg.style.display = (tipo === 'Seguimiento' || tipo === 'Seguimiento_2_Semanas') ? 'block' : 'none';
+            // Sincronizar hora del seguimiento con el select principal
+            if (seccionSeg.style.display === 'block') {
+                let hMain = document.getElementById('hora').value;
+                let hPrev = document.getElementById('hora_seguimiento_preview');
+                if (hMain && hPrev) hPrev.value = hMain;
+            }
+        }
+        // Alias para compatibilidad
+        function toggleCamposGeriatricos() { toggleCamposEspeciales(); }
+
+        // Manejo de hora flexible (incluyendo medias horas y hora personalizada)
+        function onHoraSelectChange() {
+            let sel = document.getElementById('hora_select').value;
+            let box = document.getElementById('horaOtraBox');
+            if (sel === 'otra') {
+                box.style.display = 'block';
+                document.getElementById('hora_otra').focus();
+                syncHoraFinal();
+            } else {
+                box.style.display = 'none';
+                document.getElementById('hora').value = sel;
+            }
+        }
+        function syncHoraFinal() {
+            let sel = document.getElementById('hora_select').value;
+            if (sel === 'otra') {
+                let t = document.getElementById('hora_otra').value;
+                document.getElementById('hora').value = t || '';
+            } else {
+                document.getElementById('hora').value = sel;
+            }
+        }
+        function setHoraEnFormulario(horaVal) {
+            let h = (horaVal || '').toString().slice(0, 5);
+            if (!h) {
+                document.getElementById('hora_select').value = '';
+                document.getElementById('horaOtraBox').style.display = 'none';
+                document.getElementById('hora').value = '';
+                return;
+            }
+            let sel = document.getElementById('hora_select');
+            let existe = Array.from(sel.options).some(o => o.value === h);
+            if (existe) {
+                sel.value = h;
+                document.getElementById('horaOtraBox').style.display = 'none';
+                document.getElementById('hora').value = h;
+            } else {
+                sel.value = 'otra';
+                document.getElementById('horaOtraBox').style.display = 'block';
+                document.getElementById('hora_otra').value = h;
+                document.getElementById('hora').value = h;
+            }
+        }
+
+        // Cargo por cambio de última hora
+        let precioBaseSinCargo = null;
+        function aplicarCargoUltimaHora() {
+            let chk = document.getElementById('cargo_cambio_ultima_hora');
+            let montoExtra = parseFloat(document.getElementById('monto_cargo_extra').value) || 0;
+            let precioInput = document.getElementById('precio_pagar');
+            if (precioBaseSinCargo === null) {
+                precioBaseSinCargo = parseFloat(precioInput.value) || 0;
+            }
+            if (chk.checked) {
+                precioInput.value = (precioBaseSinCargo + montoExtra).toFixed(2);
+                // Agregar nota automática
+                let nota = document.getElementById('nota_especial');
+                if (nota && !nota.value.includes('Cargo última hora')) {
+                    nota.value = (nota.value ? nota.value + ' | ' : '') + 'Cargo última hora +$' + montoExtra.toFixed(2);
+                }
+            } else {
+                precioInput.value = precioBaseSinCargo.toFixed(2);
+            }
+            if (typeof calcularCambio === 'function') calcularCambio();
+        }
+
+        // Catálogo de servicios para terapias por día
+        let catalogoServiciosFisio = [];
+        function cargarCatalogoServiciosFisio(cb) {
+            if (catalogoServiciosFisio.length > 0) { if (cb) cb(); return; }
+            fetch('backend/servicios.php?action=listar')
+                .then(r => r.json())
+                .then(res => {
+                    if (res.status === 'success') catalogoServiciosFisio = res.data || [];
+                    if (cb) cb();
+                })
+                .catch(() => { if (cb) cb(); });
+        }
+
+        const nombresDiaSeg = {1:'Lunes',2:'Martes',3:'Miércoles',4:'Jueves',5:'Viernes',6:'Sábado'};
+
+        function actualizarTerapiasPorDia() {
+            let dias = [];
+            document.querySelectorAll('.dia-seg:checked').forEach(cb => dias.push(cb.value));
+            let box = document.getElementById('terapiasPorDiaBox');
+            let cont = document.getElementById('terapiasPorDiaContenedor');
+            if (dias.length === 0) {
+                box.style.display = 'none';
+                cont.innerHTML = '';
+                return;
+            }
+            box.style.display = 'block';
+            cargarCatalogoServiciosFisio(() => {
+                // Conservar selecciones previas
+                let prev = {};
+                cont.querySelectorAll('[data-dia]').forEach(div => {
+                    let d = div.getAttribute('data-dia');
+                    prev[d] = Array.from(div.querySelectorAll('input.serv-dia:checked')).map(c => c.value);
+                });
+                cont.innerHTML = '';
+                dias.forEach(d => {
+                    let sel = prev[d] || [];
+                    let html = `<div data-dia="${d}" style="margin-bottom:10px;padding:8px;background:#fff;border-radius:6px;border:1px solid #ffe082;">
+                        <strong style="color:#e65100;font-size:13px;">${nombresDiaSeg[d] || d}</strong>
+                        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">`;
+                    if (catalogoServiciosFisio.length === 0) {
+                        html += '<small style="color:#95a5a6;">No hay servicios en el catálogo</small>';
+                    } else {
+                        catalogoServiciosFisio.forEach(s => {
+                            let checked = sel.includes(String(s.id)) ? 'checked' : '';
+                            let color = (s.color || '#95a5a6');
+                            html += `<label style="display:flex;align-items:center;gap:3px;font-size:12px;background:#f8f9fa;padding:3px 8px;border-radius:4px;border-left:3px solid ${color};">
+                                <input type="checkbox" class="serv-dia" data-dia="${d}" value="${s.id}" ${checked}> ${s.fisioterapia || s.nombre || ('#'+s.id)}
+                            </label>`;
+                        });
+                    }
+                    html += `</div></div>`;
+                    cont.insertAdjacentHTML('beforeend', html);
+                });
+            });
+        }
+
+        function recolectarServiciosPorDia() {
+            let map = {};
+            document.querySelectorAll('#terapiasPorDiaContenedor [data-dia]').forEach(div => {
+                let d = div.getAttribute('data-dia');
+                let ids = Array.from(div.querySelectorAll('input.serv-dia:checked')).map(c => c.value);
+                if (ids.length > 0) map[d] = ids;
+            });
+            document.getElementById('servicios_por_dia_json').value = JSON.stringify(map);
+            return map;
+        }
+
+        // Vista previa de citas de seguimiento + detección de choques
+        function previsualizarSeguimiento() {
+            let fechaIni = document.getElementById('fecha').value;
+            if (!fechaIni) {
+                alert('Primero elige la fecha de inicio del seguimiento.');
+                return;
+            }
+            let dias = [];
+            document.querySelectorAll('.dia-seg:checked').forEach(cb => dias.push(parseInt(cb.value)));
+            if (dias.length === 0) {
+                alert('Marca al menos un día de la semana.');
+                return;
+            }
+            let semanas = parseInt(document.getElementById('semanas_seguimiento').value) || 2;
+            let hora = document.getElementById('hora_seguimiento_preview').value || document.getElementById('hora').value || '16:00';
+            // Sincronizar la hora principal (incluye medias horas)
+            setHoraEnFormulario(hora);
+
+            // Generar lista de fechas + día de semana
+            let fechas = [];
+            let inicio = new Date(fechaIni + 'T12:00:00');
+            let diasTotales = (semanas * 7) - 1;
+            for (let i = 0; i <= diasTotales; i++) {
+                let d = new Date(inicio);
+                d.setDate(inicio.getDate() + i);
+                let dow = d.getDay();
+                let n = dow === 0 ? 7 : dow;
+                if (dias.includes(n)) {
+                    fechas.push({ ymd: d.toISOString().slice(0,10), dow: n });
+                }
+            }
+
+            let spd = recolectarServiciosPorDia();
+            let nombreServ = {};
+            catalogoServiciosFisio.forEach(s => { nombreServ[String(s.id)] = s.fisioterapia || s.nombre || ('#'+s.id); });
+
+            let box = document.getElementById('previewSeguimiento');
+            box.style.display = 'block';
+            box.innerHTML = '<p style="color:#7f8c8d;"><i class="fa-solid fa-spinner fa-spin"></i> Revisando disponibilidad...</p>';
+
+            let fechasStr = fechas.map(x => x.ymd).join(',');
+            fetch('backend/fisio.php?action=verificar_choques&fechas=' + encodeURIComponent(fechasStr) + '&hora=' + encodeURIComponent(hora))
+                .then(r => r.json())
+                .then(res => {
+                    let choques = (res.status === 'success' && res.choques) ? res.choques : {};
+                    let html = '<strong style="color:#b9770e;">Vista previa (' + fechas.length + ' citas · ' + hora + ')</strong><ul style="margin:8px 0 0 0;padding-left:18px;">';
+                    const diasNom = {1:'Lun',2:'Mar',3:'Mié',4:'Jue',5:'Vie',6:'Sáb',7:'Dom'};
+                    fechas.forEach(item => {
+                        let f = item.ymd;
+                        let diaN = diasNom[item.dow] || '';
+                        let terapias = (spd[String(item.dow)] || []).map(id => nombreServ[id] || id).join(', ') || '<em style="color:#95a5a6;">(mismas del formulario principal)</em>';
+                        let ch = choques[f];
+                        if (ch) {
+                            html += `<li style="color:#c0392b;margin:4px 0;"><i class="fa-solid fa-triangle-exclamation"></i> <strong>${f}</strong> (${diaN}) — <span style="background:#ffebee;padding:1px 6px;border-radius:4px;">OCUPADO por ${ch.nombre}</span><br><small style="color:#7f8c8d;">Terapias: ${terapias}</small></li>`;
+                        } else {
+                            html += `<li style="color:#27ae60;margin:4px 0;"><i class="fa-solid fa-check"></i> <strong>${f}</strong> (${diaN}) — Disponible<br><small style="color:#555;">Terapias: ${terapias}</small></li>`;
+                        }
+                    });
+                    html += '</ul>';
+                    let totalChoques = Object.keys(choques).length;
+                    if (totalChoques > 0) {
+                        html += `<p style="margin:8px 0 0;color:#c0392b;font-weight:600;"><i class="fa-solid fa-exclamation-circle"></i> Hay ${totalChoques} día(s) ocupado(s). Puedes cambiar hora/días o guardar de todos modos (se omitirán los ocupados).</p>`;
+                    } else {
+                        html += `<p style="margin:8px 0 0;color:#27ae60;font-weight:600;"><i class="fa-solid fa-circle-check"></i> Todos los días están libres. Puedes guardar el seguimiento.</p>`;
+                    }
+                    box.innerHTML = html;
+                })
+                .catch(err => {
+                    box.innerHTML = '<p style="color:#c0392b;">Error al revisar choques. Puedes guardar de todas formas.</p>';
+                    console.error(err);
+                });
+        }
+
+        // 1. Cargar checkboxes de servicios con diseño por color
+        function cargarServiciosCheckboxes(serviciosSeleccionados = [], servicioDescuentoGuardado = '', montoDescuentoGuardado = 0) {
+            fetch('backend/servicios.php?action=listar')
+                .then(response => response.json())
+                .then(resultado => {
+                    if(resultado.status === 'success') {
+                        let contenedor = document.getElementById('contenedorServiciosCheckboxes');
+                        contenedor.innerHTML = '';
+
+                        if(resultado.data.length === 0) {
+                            contenedor.innerHTML = '<small style="color: #7f8c8d;">No hay servicios registrados en el catálogo</small>';
+                            return;
+                        }
+
+                        resultado.data.forEach(s => {
+                            let isChecked = serviciosSeleccionados.includes(s.id.toString()) ? 'checked' : '';
+                            let colorClase = s.color || 'rosa';
+                            
+                            let estiloBorde = colorClase === 'rojo' ? 'border-left: 4px solid #e74c3c;' : 
+                                              (colorClase === 'azul' ? 'border-left: 4px solid #3498db;' : 'border-left: 4px solid #e84393;');
+
+                            let div = document.createElement('div');
+                            div.style.cssText = `display: flex; align-items: center; gap: 8px; padding: 6px; background: #fff; border-radius: 4px; border: 1px solid #e9ecef; ${estiloBorde}`;
+
+                            div.innerHTML = `
+                                <input type="checkbox" name="servicios_ids[]" value="${s.id}" 
+                                       data-id="${s.id}" 
+                                       data-nombre="${s.fisioterapia}" 
+                                       data-precio="${s.precio}" 
+                                       data-color="${colorClase}" 
+                                       id="serv_${s.id}" ${isChecked} 
+                                       onchange="marcarUltimoSeleccionado(this); aplicarReglasDeNegocioYPrecios()">
+                                <label for="serv_${s.id}" style="cursor: pointer; font-size: 13px; margin: 0; flex: 1;">
+                                    <strong>${s.fisioterapia}</strong> 
+                                    <span style="color: #27ae60; font-weight: bold;">($${parseFloat(s.precio).toFixed(2)})</span>
+                                    <small style="text-transform: uppercase; font-size: 9px; background: #eee; padding: 1px 4px; border-radius: 3px; margin-left: 4px;">${colorClase}</small>
+                                </label>
+                            `;
+                            contenedor.appendChild(div);
+                        });
+
+                        // Bloquear visualmente de entrada si venimos editando con rojo/azul ya seleccionado
+                        aplicarReglasDeNegocioYPrecios(servicioDescuentoGuardado, montoDescuentoGuardado);
+                    }
+                });
+        }
+
+        // Función auxiliar para saber cuál checkbox fue el último en marcarse
+        function marcarUltimoSeleccionado(checkbox) {
+            document.querySelectorAll('input[name="servicios_ids[]"]').forEach(cb => {
+                cb.removeAttribute('data-ultimo-marcado');
+            });
+            if (checkbox.checked) {
+                checkbox.setAttribute('data-ultimo-marcado', 'true');
+            }
+        }
+
+        // 2. Aplicar reglas financieras: Servicio Principal (Rojo o Azul) + Terapias de Apoyo (Rosa)
+        function aplicarReglasDeNegocioYPrecios(idDescuentoGuardado = '', montoDescuentoGuardado = 0) {
+            let checkboxesMarcados = document.querySelectorAll('input[name="servicios_ids[]"]:checked');
+            // ===== Leer si es familiar y mostrar/ocultar la sección =====
+            let selectFamiliar = document.getElementById('tipo_convenio');
+            // ===== Leer si es familiar y mostrar/ocultar la sección =====
+            if (selectFamiliar) {
+                // Detectar servicios marcados
+                let hayPrincipalSeleccionado = false; // rojo o azul
+                checkboxesMarcados.forEach(cb => {
+                    let c = cb.getAttribute('data-color');
+                    if (c === 'azul' || c === 'rojo') hayPrincipalSeleccionado = true;
+                });
+
+                let seccionFamiliar = document.getElementById('seccionFamiliar');
+                
+                // Mostrar la sección siempre que haya un servicio ROJO o AZUL
+                // (sin importar la cantidad de rosas: 0, 1, 2, 3 o más)
+                if (hayPrincipalSeleccionado) {
+                    seccionFamiliar.style.display = 'block';
+                    // Leer el valor actual del select (no se resetea al cambiar rosas)
+                    tipoConvenio = selectFamiliar.value || 'ninguno';
+                    esFamiliar = tipoConvenio === 'familiar';
+                } else {
+                    seccionFamiliar.style.display = 'none';
+                    // Solo resetear cuando ya no hay principal
+                    selectFamiliar.value = 'ninguno';
+                    tipoConvenio = 'ninguno';
+                    esFamiliar = false;
+                }
+            }
+            // ===== FIN =====
+             // Cupón ya no hace la cita 100% gratuita; el descuento del servicio
+                        // se aplica en recalcularPrecioConCupon() después de las reglas.
+            // ===== VALIDACIÓN: Solo UN servicio principal (rojo O azul) =====
+            let principalesMarcados = [];
+            checkboxesMarcados.forEach(cb => {
+                let color = cb.getAttribute('data-color');
+                if (color === 'rojo' || color === 'azul') {
+                    principalesMarcados.push(cb);
+                }
+            });
+
+            if (principalesMarcados.length > 1) {
+                let ultimoMarcado = document.querySelector('input[name="servicios_ids[]"][data-ultimo-marcado="true"]');
+                let mensaje = '';
+                
+                if (ultimoMarcado) {
+                    let colorUltimo = ultimoMarcado.getAttribute('data-color');
+                    let colorPrevio = principalesMarcados.find(cb => cb !== ultimoMarcado)?.getAttribute('data-color');
+                    
+                    if (colorUltimo === colorPrevio) {
+                        mensaje = `⚠️ No se puede agregar otro servicio ${colorUltimo.toUpperCase()}.\n\nSolo se permite UN servicio principal (Rojo o Azul) por cita.`;
+                    } else {
+                        mensaje = `⚠️ No se puede combinar un servicio ROJO con uno AZUL.\n\nSolo se permite UN servicio principal por cita.`;
+                    }
+                    
+                    ultimoMarcado.checked = false;
+                    ultimoMarcado.removeAttribute('data-ultimo-marcado');
+                }
+                
+                if (!mostrandoAlertaConflicto && mensaje) {
+                    mostrandoAlertaConflicto = true;
+                    alert(mensaje);
+                    mostrandoAlertaConflicto = false;
+                }
+                
+                checkboxesMarcados = document.querySelectorAll('input[name="servicios_ids[]"]:checked');
+            }
+            // ===== FIN VALIDACIÓN =====
+
+            // ---------- RECOLECCIÓN DE DATOS ----------
+            let servicioPrincipal = null;
+            let serviciosRosas = [];
+            let todosLosServicios = [];
+
+            let subtotalBruto = 0;
+
+            checkboxesMarcados.forEach(cb => {
+                let precio = parseFloat(cb.getAttribute('data-precio')) || 0;
+                let color = cb.getAttribute('data-color');
+
+                let servicio = {
+                    id: cb.getAttribute('data-id'),
+                    nombre: cb.getAttribute('data-nombre'),
+                    precio: precio,
+                    color: color
+                };
+
+                todosLosServicios.push(servicio);
+
+                if (color === 'rojo' || color === 'azul') {
+                    servicioPrincipal = servicio;
+                } else if (color === 'rosa') {
+                    serviciosRosas.push(servicio);
+                }
+                subtotalBruto += precio;
+            });
+
+            let descuentoCalculado = 0;
+            let idServicioQueRecibeDescuento = null;
+            let tipoDescuento = 'ninguno';
+            let descuentoPrincipal = 0;
+            let descuentoTerapia = 0;
+            let terapiaGratis = null;
+
+            // Reglas automáticas: cada descuento se calcula por separado y luego se suma.
+            // 1) Familiar: 50% del principal (rojo o azul).
+            // 2) Rojo + exactamente 2 rosas, si NO es familiar: 50% del principal.
+            // 3) 3 o más rosas: una rosa gratis, siempre la rosa de menor precio.
+            if (servicioPrincipal !== null) {
+                if (tipoConvenio === 'familiar') {
+                    descuentoPrincipal = servicioPrincipal.precio * 0.5;
+                } else if (tipoConvenio === 'ninguno' && servicioPrincipal.color === 'rojo' && serviciosRosas.length === 2) {
+                    descuentoPrincipal = servicioPrincipal.precio * 0.5;
+                }
+
+                // La cortesía se busca SOLO entre las terapias rosas, nunca entre todos los servicios.
+                if (tipoConvenio === 'clinica' && todosLosServicios.length >= 4) {
+                    const candidatos = serviciosRosas.length ? serviciosRosas : todosLosServicios.filter(x => x.id !== servicioPrincipal.id);
+                    if (candidatos.length) { terapiaGratis = [...candidatos].sort((a, b) => a.precio - b.precio)[0]; descuentoTerapia = terapiaGratis.precio; }
+                } else if (tipoConvenio !== 'clinica' && serviciosRosas.length >= 3) {
+                    terapiaGratis = [...serviciosRosas].sort((a, b) => a.precio - b.precio)[0];
+                    descuentoTerapia = terapiaGratis.precio;
+                }
+
+                descuentoCalculado = descuentoPrincipal + descuentoTerapia;
+                if (descuentoPrincipal > 0 && descuentoTerapia > 0) {
+                    tipoDescuento = 'combinado';
+                    idServicioQueRecibeDescuento = servicioPrincipal.id;
+                } else if (descuentoPrincipal > 0) {
+                    tipoDescuento = 'principal-50';
+                    idServicioQueRecibeDescuento = servicioPrincipal.id;
+                } else if (descuentoTerapia > 0) {
+                    tipoDescuento = 'mas-barato-100';
+                    idServicioQueRecibeDescuento = terapiaGratis.id;
+                }
+            } else {
+                // Si solo se eligen rosas: 2 rosas = 50% del total; 3+ = una rosa gratis.
+                if (serviciosRosas.length === 2) {
+                    descuentoCalculado = serviciosRosas.reduce((acc, curr) => acc + curr.precio, 0) * 0.5;
+                    idServicioQueRecibeDescuento = serviciosRosas[0].id;
+                    tipoDescuento = 'solo-rosas';
+                } else if (serviciosRosas.length >= 3) {
+                    terapiaGratis = [...serviciosRosas].sort((a, b) => a.precio - b.precio)[0];
+                    descuentoCalculado = terapiaGratis.precio;
+                    idServicioQueRecibeDescuento = terapiaGratis.id;
+                    tipoDescuento = 'solo-rosas';
+                }
+            }
+
+            let precioFinalPagar = subtotalBruto - descuentoCalculado;
+            if (precioFinalPagar < 0) precioFinalPagar = 0;
+
+            // Actualizar inputs
+            document.getElementById('precio_pagar').value = precioFinalPagar.toFixed(2);
+            document.getElementById('monto_descuento').value = descuentoCalculado.toFixed(2);
+
+            const resumenPrecios = document.getElementById('resumenPreciosAutomaticos');
+            if (resumenPrecios) {
+                const lineas = [`Subtotal: $${subtotalBruto.toFixed(2)}`];
+                if (descuentoPrincipal > 0) lineas.push(`Descuento al servicio principal (50% familiar): -$${descuentoPrincipal.toFixed(2)}`);
+                if (tipoConvenio === 'clinica' && todosLosServicios.length < 4) lineas.push(`Convenio clínica: selecciona ${4 - todosLosServicios.length} servicio(s) más para activar la bonificación.`);
+                if (descuentoTerapia > 0 && terapiaGratis) lineas.push(`Cortesía: ${terapiaGratis.nombre} (100%): -$${descuentoTerapia.toFixed(2)}`);
+                if (tipoDescuento === 'solo-rosas' && serviciosRosas.length === 2) lineas.push(`Descuento por 2 terapias de apoyo: -$${descuentoCalculado.toFixed(2)}`);
+                if (descuentoCalculado === 0) lineas.push('Sin descuentos automáticos.');
+                lineas.push(`Total a pagar: $${precioFinalPagar.toFixed(2)}`);
+                resumenPrecios.textContent = lineas.join(' | ');
+            }
+
+            // Refrescar el select con el monto exacto de rebaja y etiqueta descriptiva
+            refrescarSelectDescuento(
+                checkboxesMarcados,
+                idServicioQueRecibeDescuento,
+                descuentoCalculado,
+                idDescuentoGuardado,
+                tipoDescuento
+            );
+
+            // ===== BLOQUEO VISUAL (solo UN principal: rojo O azul) =====
+            let todosLosCheckboxes = document.querySelectorAll('input[name="servicios_ids[]"]');
+            let hayPrincipal = false;
+            let colorPrincipalActual = null;
+
+            todosLosCheckboxes.forEach(cb => {
+                if (cb.checked) {
+                    let color = cb.getAttribute('data-color');
+                    if (color === 'rojo' || color === 'azul') {
+                        hayPrincipal = true;
+                        colorPrincipalActual = color;
+                    }
+                }
+            });
+
+            todosLosCheckboxes.forEach(cb => {
+                let color = cb.getAttribute('data-color');
+                if (hayPrincipal && (color === 'rojo' || color === 'azul') && !cb.checked) {
+                    cb.disabled = true;
+                    cb.parentElement.style.opacity = '0.5';
+                    cb.parentElement.title = `No disponible: ya hay un servicio principal (${colorPrincipalActual.toUpperCase()}) seleccionado`;
+                } else {
+                    cb.disabled = false;
+                    cb.parentElement.style.opacity = '1';
+                    cb.parentElement.title = '';
+                }
+            });
+            // ===== FIN BLOQUEO VISUAL =====
+
+            calcularCambio();
+        }
+
+        // ===== Función que llena el <select> con las opciones y el monto exacto de rebaja =====
+        function refrescarSelectDescuento(checkboxesMarcados, idServicioQueRecibeDescuento, descuentoCalculado, idDescuentoGuardado, tipoDescuento) {
+            let selectDescuento = document.getElementById('servicio_descuento_id');
+            selectDescuento.innerHTML = '<option value="">-- Ninguno --</option>';
+            
+            if (checkboxesMarcados.length === 0) {
+                return;
+            }
+
+            let checkboxesArray = Array.from(checkboxesMarcados);
+
+            // Prioridad:
+            // 1) Si el usuario cambió el select MANUALMENTE, respetar su elección
+            // 2) Si venimos editando (idDescuentoGuardado), respetarlo
+            // 3) Si no, usar el que la regla automática determinó (idServicioQueRecibeDescuento)
+            let idSeleccionar;
+            if (selectDescuentoCambiadoManualmente) {
+                idSeleccionar = selectDescuento.value;
+            } else if (idDescuentoGuardado) {
+                idSeleccionar = idDescuentoGuardado;
+            } else {
+                idSeleccionar = idServicioQueRecibeDescuento;
+            }
+
+            // Aseguramos que el id exista entre los marcados
+            let idsMarcados = checkboxesArray.map(cb => cb.getAttribute('data-id'));
+            if (!idsMarcados.includes(String(idSeleccionar))) {
+                idSeleccionar = idServicioQueRecibeDescuento;
+            }
+
+            checkboxesArray.forEach(cb => {
+                let idCb = cb.getAttribute('data-id');
+                let nombreCb = cb.getAttribute('data-nombre');
+                let precioCb = parseFloat(cb.getAttribute('data-precio')) || 0;
+                
+                let opt = document.createElement('option');
+                opt.value = idCb;
+                
+                // Si este checkbox es el que recibe el descuento, mostrar el monto exacto + etiqueta
+                if (idCb === String(idServicioQueRecibeDescuento) && descuentoCalculado > 0) {
+                    let precioFinal = precioCb - descuentoCalculado;
+                    if (precioFinal < 0) precioFinal = 0;
+                    
+                    // Etiqueta descriptiva según el tipo de descuento
+                    let etiquetaTipo = '';
+                    if (tipoDescuento === 'principal-50') {
+                        etiquetaTipo = ' [50% dto. principal]';
+                    } else if (tipoDescuento === 'mas-barato-100') {
+                        etiquetaTipo = ' [Cortesía 100% - servicio más económico]';
+                    } else if (tipoDescuento === 'combinado') {
+                        etiquetaTipo = ' [50% familiar + Cortesía 100% más barata]';
+                    } else if (tipoDescuento === 'solo-rosas') {
+                        etiquetaTipo = ' [Descuento entre terapias]';
+                    }
+                    
+                    opt.textContent = `${nombreCb} ($${precioCb.toFixed(2)}) → Rebaja: -$${descuentoCalculado.toFixed(2)} | Total: $${precioFinal.toFixed(2)}${etiquetaTipo}`;
+                } else {
+                    opt.textContent = `${nombreCb} ($${precioCb.toFixed(2)})`;
+                }
+                
+                if (idCb === String(idSeleccionar)) {
+                    opt.selected = true;
+                }
+                selectDescuento.appendChild(opt);
+            });
+        }
+
+            function abrirModalRegistro() {
+            document.getElementById('modalTitulo').innerText = 'Registrar Paciente / Cita';
+            document.getElementById('formPaciente').reset();
+            document.getElementById('pacienteId').value = '';
+            document.getElementById('monto_descuento').value = '0.00';
+            document.getElementById('cambio').value = '0.00';
+            document.getElementById('tipo_paciente').value = 'Normal';
+            esFamiliar = false;
+            document.getElementById('tipo_convenio').value = 'ninguno';
+            tipoConvenio = 'ninguno';
+            document.getElementById('seccionFamiliar').style.display = 'none';
+            selectDescuentoCambiadoManualmente = false;
+            
+            // Reiniciar cupón y cargo última hora
+            cuponValidado = false;
+            cuponData = null;
+            document.getElementById('mensajeCupon').textContent = '';
+            document.getElementById('precio_pagar').readOnly = false;
+            document.getElementById('precio_pagar').style.background = '';
+            document.getElementById('pago').readOnly = false;
+            document.getElementById('pago').style.background = '';
+            document.getElementById('cargo_cambio_ultima_hora').checked = false;
+            document.getElementById('monto_cargo_extra').value = '300';
+            precioBaseSinCargo = null;
+            let prev = document.getElementById('previewSeguimiento');
+            if (prev) { prev.style.display = 'none'; prev.innerHTML = ''; }
+            
+            toggleCamposGeriatricos();
+            
+            let hoy = new Date().toISOString().split('T')[0];
+            document.getElementById('fecha').value = hoy;
+
+            cargarServiciosCheckboxes();
+            modal.style.display = 'flex';
+        }
+
+        function cerrarModal() { modal.style.display = 'none';    
+         resetearPosicionModal('modalPaciente');
+ }
+        function cerrarModalInfoSQL() { modalInfoSQL.style.display = 'none'; 
+            resetearPosicionModal('modalInfoSQL');
+        }
+
+        function calcularCambio() {
+            let precioPagar = parseFloat(document.getElementById('precio_pagar').value) || 0;
+            let pagoRecibido = parseFloat(document.getElementById('pago').value) || 0;
+            let cambio = pagoRecibido - precioPagar;
+            document.getElementById('cambio').value = (cambio > 0 ? cambio : 0).toFixed(2);
+        }
+
+        document.getElementById('precio_pagar').addEventListener('input', calcularCambio);
+        document.getElementById('pago').addEventListener('input', calcularCambio);
+
+        function cargarPacientes() {
+            fetch('backend/fisio.php?action=listar')
+                .then(response => response.json())
+                .then(resultado => {
+                    if(resultado.status === 'success') {
+                        listaPacientesGlobal = resultado.data;
+                        renderizarTabla(listaPacientesGlobal);
+                    }
+                })
+                .catch(error => console.error('Error al cargar:', error));
+        }
+
+        function cambiarFiltro(tipo, btnElement) {
+            filtroActual = tipo;
+            document.querySelectorAll('.filter-btn').forEach(b => b.style.opacity = '0.7');
+            btnElement.style.opacity = '1';
+            renderizarTabla(listaPacientesGlobal);
+        }
+
+        function renderizarTabla(datos) {
+            let tbody = document.getElementById('tablaPacientesBody');
+            tbody.innerHTML = '';
+
+            let textoBusq = document.getElementById('inputBuscar').value.toLowerCase();
+
+            let datosFiltrados = datos.filter(p => {
+                if (filtroActual === 'pendientes' && p.asistio !== 'Pendiente') return false;
+                if (!pasaFiltroFecha(p)) return false;
+                if (filtroActual === 'geriatrico') {
+                    let tipo = (p.tipo_paciente || '').toLowerCase();
+                    if (!tipo.includes('geriatrico') && !tipo.includes('fijo')) return false;
+                }
+                let textoFila = `${p.nombre} ${p.telefono} ${p.servicios} ${p.nota_especial} ${p.tipo_paciente}`.toLowerCase();
+                if (textoBusq && !textoFila.includes(textoBusq)) return false;
+                return true;
+            });
+
+            if(datosFiltrados.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: #7f8c8d; padding: 20px;">No se encontraron registros con este filtro</td></tr>`;
+                return;
+            }
+
+            datosFiltrados.forEach(p => {
+                let badgeAsistio = p.asistio === 'Sí' ? '<span class="badge badge-si">Atendido</span>' : 
+                                   (p.asistio === 'No' ? '<span class="badge badge-no">No asistió</span>' : '<span class="badge badge-pendiente" style="background: #e67e22; color: white;">Pendiente</span>');
+                
+                let etiquetaTipo = '';
+                if (p.tipo_paciente === 'Geriatrico_Fijo') {
+                    etiquetaTipo = `<br><span style="background: #9b59b6; color: white; padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: bold;"><i class="fa-solid fa-hands-holding-child"></i> Geriátrico (${p.dias_fijos || 'Fijo'})</span>`;
+                } else if (p.tipo_paciente === 'Seguimiento' || p.tipo_paciente === 'Seguimiento_2_Semanas') {
+                    etiquetaTipo = `<br><span style="background: #e67e22; color: white; padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: bold;"><i class="fa-solid fa-calendar-check"></i> Seguimiento${p.dias_fijos ? ' ('+p.dias_fijos+')' : ''}</span>`;
+                }
+
+                let telefonoLimpio = p.telefono ? p.telefono.replace(/\D/g,'') : '';
+                let btnWhatsApp = telefonoLimpio ? `
+                    <a href="https://api.whatsapp.com/send?phone=52${telefonoLimpio}&text=Hola%20${encodeURIComponent(p.nombre)},%20le%20saludamos%20de%20BRIMA%20Fisioterapia.%20Le%20recordamos%20su%20cita%20programada%20para%20hoy%20a%20las%20${p.hora || ''}.%20¿Nos%20confirma%20su%20asistencia%20por%20favor?" 
+                       target="_blank" class="btn-icon" style="background-color: #25d366; color: white;" title="Enviar recordatorio por WhatsApp (2h antes)">
+                       <i class="fa-brands fa-whatsapp"></i>
+                    </a>` : '';
+
+                let tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${p.id}</td>
+                    <td>${p.fecha || ''}<br><small>${p.hora || ''}</small></td>
+                    <td><strong>${p.nombre}</strong>${etiquetaTipo}</td>
+                    <td>${p.telefono || 'N/A'}</td>
+                    <td>${p.servicios || 'N/A'}</td>
+                    <td>$${parseFloat(p.precio_pagar).toFixed(2)} <br><small>Pago: $${parseFloat(p.pago).toFixed(2)}</small></td>
+                    <td>${badgeAsistio}</td>
+                    <td>
+                        <div class="actions-cell" style="display: flex; gap: 4px;">
+                            ${btnWhatsApp}
+                            <button class="btn-icon" style="background-color: #3498db; color: white;" onclick="verInfoSQLPaciente(${p.id})" title="Ver Expediente"><i class="fa-solid fa-circle-info"></i></button>
+                            <button class="btn-icon btn-warning" onclick="editarPaciente(${p.id})" title="Modificar"><i class="fa-solid fa-pen"></i></button>
+                            <button class="btn-icon btn-danger" onclick="eliminarPaciente(${p.id})" title="Eliminar"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        
+        function setFiltroFecha(modo) {
+            const hoy = new Date();
+            const ymd = d => d.toISOString().slice(0,10);
+            if (modo === 'hoy') {
+                document.getElementById('filtroFechaDesde').value = ymd(hoy);
+                document.getElementById('filtroFechaHasta').value = ymd(hoy);
+            } else if (modo === 'manana') {
+                const m = new Date(hoy); m.setDate(m.getDate()+1);
+                document.getElementById('filtroFechaDesde').value = ymd(m);
+                document.getElementById('filtroFechaHasta').value = ymd(m);
+            } else if (modo === 'mes') {
+                const d1 = new Date(hoy.getFullYear(), hoy.getMonth(), 1);
+                const d2 = new Date(hoy.getFullYear(), hoy.getMonth()+1, 0);
+                document.getElementById('filtroFechaDesde').value = ymd(d1);
+                document.getElementById('filtroFechaHasta').value = ymd(d2);
+            } else {
+                document.getElementById('filtroFechaDesde').value = '';
+                document.getElementById('filtroFechaHasta').value = '';
+            }
+            filtrarPacientes();
+        }
+        function pasaFiltroFecha(p) {
+            const desde = document.getElementById('filtroFechaDesde') ? document.getElementById('filtroFechaDesde').value : '';
+            const hasta = document.getElementById('filtroFechaHasta') ? document.getElementById('filtroFechaHasta').value : '';
+            if (!desde && !hasta) return true;
+            const f = (p.fecha || '').slice(0,10);
+            if (!f) return false;
+            if (desde && f < desde) return false;
+            if (hasta && f > hasta) return false;
+            return true;
+        }
+
+        function filtrarPacientes() {
+            renderizarTabla(listaPacientesGlobal);
+            const desde = document.getElementById('filtroFechaDesde')?.value || '';
+            const hasta = document.getElementById('filtroFechaHasta')?.value || '';
+            const el = document.getElementById('resumenFiltroFecha');
+            if (el) {
+                const n = listaPacientesGlobal.filter(p => {
+                    if (typeof filtroActual !== 'undefined' && filtroActual === 'pendientes' && p.asistio !== 'Pendiente' && p.asistio !== 'Pendiente') {}
+                    return pasaFiltroFecha(p);
+                }).length;
+                if (desde || hasta) el.textContent = (desde||'…') + ' → ' + (hasta||'…');
+                else el.textContent = '';
+            }
+        }
+
+        function verInfoSQLPaciente(id) {
+    fetch(`backend/fisio.php?action=obtener_detalle&id=${id}`)
+        .then(response => response.json())
+        .then(resultado => {
+            if(resultado.status === 'success') {
+                let d = resultado.data;
+                let cambioCalc = parseFloat(d.pago) - parseFloat(d.precio_pagar);
+                if(cambioCalc < 0) cambioCalc = 0;
+
+                let montoDescNum = parseFloat(d.monto_descuento) || 0;
+                let esGratuito = (d.es_gratuito == 1);
+                let serviciosHtml = '<ul style="margin: 0; padding-left: 18px;">';
+                
+                if(d.servicios_detalle && d.servicios_detalle.length > 0) {
+                    d.servicios_detalle.forEach(s => {
+                        let esDescuento = (d.servicio_descuento_id && s.id.toString() === d.servicio_descuento_id.toString());
+                        let precioServicio = parseFloat(s.precio) || 0;
+                        
+                        let precioTexto = '';
+                        let etiquetaCortesia = '';
+
+                        // Si este servicio es el descontado por cupón
+                        if (esGratuito && esDescuento) {
+                            precioTexto = `<span style="text-decoration: line-through; color: #95a5a6; margin-right: 5px;">$${precioServicio.toFixed(2)}</span> <strong style="color: #27ae60;">$0.00</strong>`;
+                            etiquetaCortesia = ` <span style="background: #27ae60; color: white; padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: bold;"><i class="fa-solid fa-ticket"></i> Cupón</span>`;
+                        } 
+                        // Si hay descuento normal (no cupón)
+                        else if (esDescuento && montoDescNum > 0) {
+    let precioNetoServicio = precioServicio - montoDescNum;
+    if(precioNetoServicio < 0) precioNetoServicio = 0;
+
+    // Deducir el tipo de descuento según color del servicio y monto
+    let colorServicio = (s.color || '').toLowerCase();
+    let porcentajeDescuento = precioServicio > 0 ? (montoDescNum / precioServicio) * 100 : 0;
+    let etiquetaTipoDescuento = '';
+    let colorEtiqueta = '#e74c3c';
+
+    if (montoDescNum > precioServicio || (porcentajeDescuento > 51 && porcentajeDescuento < 99)) {
+        // Monto mayor al precio del servicio marcado → descuento combinado (50% + cortesía)
+        etiquetaTipoDescuento = 'Descuento combinado (50% familiar + Cortesía 100% más barata)';
+        colorEtiqueta = '#8e44ad';
+        // Mostrar solo la parte del 50% sobre este servicio en el precio tachado
+        let parte50 = precioServicio * 0.5;
+        precioNetoServicio = precioServicio - parte50;
+        if (precioNetoServicio < 0) precioNetoServicio = 0;
+    } else if (porcentajeDescuento >= 99) {
+        etiquetaTipoDescuento = 'Cortesía 100% (servicio más económico)';
+        colorEtiqueta = '#9b59b6';
+    } else if (porcentajeDescuento >= 49 && porcentajeDescuento <= 51) {
+        if (colorServicio === 'azul') {
+            etiquetaTipoDescuento = 'Descuento 50% aplicado (Paciente familiar - Servicio AZUL)';
+            colorEtiqueta = '#3498db';
+        } else if (colorServicio === 'rojo') {
+            etiquetaTipoDescuento = 'Descuento 50% aplicado (Servicio principal ROJO / Familiar)';
+            colorEtiqueta = '#e74c3c';
+        } else {
+            etiquetaTipoDescuento = 'Descuento 50% aplicado';
+            colorEtiqueta = '#e67e22';
+        }
+    } else {
+        etiquetaTipoDescuento = `Descuento aplicado (-$${montoDescNum.toFixed(2)})`;
+    }
+
+    precioTexto = `<span style="text-decoration: line-through; color: #95a5a6; margin-right: 5px;">$${precioServicio.toFixed(2)}</span> <strong style="color: #27ae60;">$${precioNetoServicio.toFixed(2)}</strong>`;
+    etiquetaCortesia = ` <span style="background: ${colorEtiqueta}; color: white; padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: bold;"><i class="fa-solid fa-tag"></i> ${etiquetaTipoDescuento} (total -$${montoDescNum.toFixed(2)})</span>`;
+}
+                        // Sin descuento
+                        else {
+                            precioTexto = `$${precioServicio.toFixed(2)}`;
+                        }
+
+                        serviciosHtml += `<li style="margin-bottom: 6px;"><strong>${s.fisioterapia}</strong> — ${precioTexto} ${etiquetaCortesia}</li>`;
+                    });
+                } else {
+                    serviciosHtml += `<li>${d.servicios || 'No especificados'}</li>`;
+                }
+                serviciosHtml += '</ul>';
+
+                let infoGeriatrica = d.tipo_paciente === 'Geriatrico_Fijo' ? 
+                    `<p style="margin: 4px 0; color: #9b59b6;"><strong>Clasificación:</strong> Taller Geriátrico (Fijo)</p>
+                     <p style="margin: 4px 0; color: #9b59b6;"><strong>Días Asignados:</strong> ${d.dias_fijos || 'No especificados'}</p>` : 
+                    `<p style="margin: 4px 0;"><strong>Clasificación:</strong> Paciente Regular / Único</p>`;
+
+                // Bloque especial del cupón (solo si aplica)
+                let bloqueCupon = esGratuito ? `
+                    <div style="background: #d4edda; border: 2px solid #27ae60; border-radius: 8px; padding: 15px; margin-bottom: 15px;">
+                        <h4 style="margin: 0 0 5px 0; color: #155724;"><i class="fa-solid fa-ticket"></i> Cupón Aplicado</h4>
+                        <p style="margin: 4px 0; font-weight: bold; letter-spacing: 2px; color: #155724;">${d.cupon || ''}</p>
+                        <p style="margin: 4px 0; color: #155724;"><strong>🎁 Cita 100% gratuita</strong></p>
+                    </div>
+                ` : '';
+
+                document.getElementById('contenidoInfoSQL').innerHTML = `
+                    <div style="background: #f8f9fa; border: 1px solid #e9ecef; border-radius: 8px; padding: 15px; margin-bottom: 15px;">
+                        <h4 style="margin: 0 0 10px 0; color: #34495e; border-bottom: 1px solid #dcdde1; padding-bottom: 5px;"><i class="fa-solid fa-user"></i> Datos Generales</h4>
+                        <p style="margin: 4px 0;"><strong>ID Registro:</strong> #${d.id}</p>
+                        <p style="margin: 4px 0;"><strong>Paciente:</strong> ${d.nombre}</p>
+                        <p style="margin: 4px 0;"><strong>Teléfono:</strong> ${d.telefono || 'No proporcionado'}</p>
+                        ${infoGeriatrica}
+                        <p style="margin: 4px 0;"><strong>Fecha y Hora:</strong> ${d.fecha || 'N/A'} - ${d.hora || 'N/A'}</p>
+                        <p style="margin: 4px 0;"><strong>Estado de Cita:</strong> ${d.asistio}</p>
+                    </div>
+
+                    ${bloqueCupon}
+
+                    <div style="background: #f8f9fa; border: 1px solid #e9ecef; border-radius: 8px; padding: 15px; margin-bottom: 15px;">
+                        <h4 style="margin: 0 0 10px 0; color: #34495e; border-bottom: 1px solid #dcdde1; padding-bottom: 5px;"><i class="fa-solid fa-hand-holding-medical"></i> Servicios Aplicados</h4>
+                        ${serviciosHtml}
+                    </div>
+
+                    <div style="background: #f8f9fa; border: 1px solid #e9ecef; border-radius: 8px; padding: 15px; margin-bottom: 15px;">
+                        <h4 style="margin: 0 0 10px 0; color: #34495e; border-bottom: 1px solid #dcdde1; padding-bottom: 5px;"><i class="fa-solid fa-receipt"></i> Desglose Financiero</h4>
+                        ${esGratuito ? `
+                            <p style="margin: 4px 0; color: #27ae60; font-weight: bold;"><i class="fa-solid fa-gift"></i> Cita cubierta al 100% por cupón</p>
+                        ` : `
+                            <p style="margin: 4px 0; color: #c0392b;"><strong>Monto Total de Descuento:</strong> -$${montoDescNum.toFixed(2)}</p>
+                            ${montoDescNum > 0 ? `<p style="margin: 4px 0; color: #8e44ad; font-size: 13px;"><i class="fa-solid fa-info-circle"></i> Puede incluir 50% familiar y/o cortesía 100% en la terapia más barata (se acumulan).</p>` : ''}
+                        `}
+                        <p style="margin: 4px 0;"><strong>Precio Total a Pagar:</strong> <span style="color: #27ae60; font-weight: bold; font-size: 15px;">$${parseFloat(d.precio_pagar).toFixed(2)}</span></p>
+                        <p style="margin: 4px 0;"><strong>Pago Recibido:</strong> $${parseFloat(d.pago).toFixed(2)}</p>
+                        <p style="margin: 4px 0;"><strong>Cambio Devuelto:</strong> $${cambioCalc.toFixed(2)}</p>
+                    </div>
+
+                    <div style="background: #f8f9fa; border: 1px solid #e9ecef; border-radius: 8px; padding: 15px;">
+                        <h4 style="margin: 0 0 5px 0; color: #34495e;"><i class="fa-solid fa-comment-medical"></i> Observaciones / Notas</h4>
+                        <p style="margin: 0; color: #555;">${d.nota_especial || 'Ninguna nota registrada.'}</p>
+                    </div>
+                `;
+
+                modalInfoSQL.style.display = 'flex';
+            }
+        })
+        .catch(error => console.error('Error al cargar datos detallados:', error));
+}
+        document.getElementById('formPaciente').addEventListener('submit', function(e) {
+            e.preventDefault();
+            // Asegurar que la hora final esté sincronizada (incluye hora personalizada)
+            syncHoraFinal();
+            if (!document.getElementById('hora').value) {
+                alert('Selecciona o escribe una hora para la cita.');
+                return;
+            }
+            // Recolectar días de seguimiento si aplica
+            let tipo = document.getElementById('tipo_paciente').value;
+            if (tipo === 'Seguimiento' || tipo === 'Seguimiento_2_Semanas') {
+                let dias = [];
+                document.querySelectorAll('.dia-seg:checked').forEach(cb => dias.push(cb.value));
+                if (dias.length === 0) {
+                    alert('Selecciona al menos un día de la semana para el seguimiento.');
+                    return;
+                }
+                document.getElementById('dias_seguimiento').value = dias.join(',');
+                recolectarServiciosPorDia();
+                // También guardamos en dias_fijos para mostrar en la tabla
+                const nombres = {1:'Lun',2:'Mar',3:'Mié',4:'Jue',5:'Vie',6:'Sáb'};
+                let semanas = document.getElementById('semanas_seguimiento')?.value || '2';
+                document.getElementById('dias_fijos').value = dias.map(d => nombres[d] || d).join(', ') + ' · ' + semanas + ' sem';
+            }
+            let formData = new FormData(this);
+
+            fetch('backend/fisio.php', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(resultado => {
+                if(resultado.status === 'success') {
+                    if (resultado.message && resultado.message.includes('citas')) {
+                        alert(resultado.message);
+                    }
+                    cerrarModal();
+                    cargarPacientes();
+                } else {
+                    alert('Error: ' + resultado.message);
+                }
+            })
+            .catch(error => console.error('Error al guardar:', error));
+        });
+
+        function editarPaciente(id) {
+            document.getElementById('modalTitulo').innerText = 'Modificar Cita / Paciente';
+            selectDescuentoCambiadoManualmente = false;
+            cuponValidado = false;
+            cuponData = null;
+            document.getElementById('mensajeCupon').textContent = '';
+            esFamiliar = false;
+            document.getElementById('tipo_convenio').value = 'ninguno';
+            tipoConvenio = 'ninguno';
+            document.getElementById('seccionFamiliar').style.display = 'none';
+            // Reset cargo última hora
+            document.getElementById('cargo_cambio_ultima_hora').checked = false;
+            document.getElementById('monto_cargo_extra').value = '300';
+            precioBaseSinCargo = null;
+            
+            fetch(`backend/fisio.php?action=obtener&id=${id}`)
+                .then(response => response.json())
+                .then(resultado => {
+                    if(resultado.status === 'success') {
+                        let p = resultado.data;
+                        document.getElementById('pacienteId').value = p.id;
+                        document.getElementById('fecha').value = p.fecha;
+                        setHoraEnFormulario(p.hora);
+                        document.getElementById('nombre').value = p.nombre;
+                        document.getElementById('telefono').value = p.telefono;
+                        document.getElementById('nota_especial').value = p.nota_especial;
+                        document.getElementById('precio_pagar').value = p.precio_pagar;
+                        precioBaseSinCargo = parseFloat(p.precio_pagar) || 0;
+                        document.getElementById('pago').value = p.pago;
+                        document.getElementById('asistio').value = p.asistio;
+                        document.getElementById('monto_descuento').value = p.monto_descuento || '0.00';
+                        
+                        // Cargar cupón si existe (revalidar contra BD)
+                        if (p.cupon) {
+                            document.getElementById('cupon').value = p.cupon;
+                            if (p.es_gratuito == 1) {
+                                // Revalidar para obtener servicio_id y precio
+                                validarCuponEnVivo(false);
+                            }
+                        } else {
+                            document.getElementById('cupon').value = '';
+                        }
+                        
+                        document.getElementById('tipo_paciente').value = p.tipo_paciente || 'Normal';
+                        document.getElementById('tipo_convenio').value = p.tipo_convenio || 'ninguno';
+                        tipoConvenio = document.getElementById('tipo_convenio').value;
+                        document.getElementById('dias_fijos').value = p.dias_fijos || '';
+                        toggleCamposGeriatricos();
+                        
+                        let serviciosArray = [];
+                        if (p.servicios_ids) {
+                            serviciosArray = typeof p.servicios_ids === 'string' ? p.servicios_ids.split(',').map(s => s.trim()) : p.servicios_ids.map(String);
+                        }
+                        
+                        cargarServiciosCheckboxes(serviciosArray, p.servicio_descuento_id ? p.servicio_descuento_id.toString() : '', parseFloat(p.monto_descuento) || 0);
+
+                        calcularCambio();
+                        modal.style.display = 'flex';
+                    }
+        })
+        .catch(error => console.error('Error al obtener datos:', error));
+}
+
+        function eliminarPaciente(id) {
+            if(confirm('¿Estás seguro de eliminar este registro?')) {
+                fetch(`backend/fisio.php?action=eliminar&id=${id}`, {
+                    method: 'DELETE'
+                })
+                .then(response => response.json())
+                .then(resultado => {
+                    if(resultado.status === 'success') {
+                        cargarPacientes();
+                    } else {
+                        alert('Error al eliminar: ' + resultado.message);
+                    }
+                })
+                .catch(error => console.error('Error al eliminar:', error));
+            }
+        }
+
+        // ============================================================
+// HACER EL MODAL ARRASTRABLE (MOVIBLE)
+// ============================================================
+        function hacerModalArrastrable(modalId) {
+            const modalContent = document.querySelector(`#${modalId} .modal-content`);
+            const modalHeader = document.querySelector(`#${modalId} .modal-header`);
+            
+            if (!modalContent || !modalHeader) return;
+            
+            let posX = 0, posY = 0, startX = 0, startY = 0;
+            let arrastrando = false;
+            
+            // Convertir el header en el "asa" para arrastrar
+            modalHeader.style.cursor = 'move';
+            
+            modalHeader.addEventListener('mousedown', function(e) {
+                // No arrastrar si el click fue en el botón de cerrar
+                if (e.target.closest('.close-modal')) return;
+                
+                arrastrando = true;
+                startX = e.clientX;
+                startY = e.clientY;
+                
+                // Obtener la posición actual del modal (ya puede estar desplazado)
+                const rect = modalContent.getBoundingClientRect();
+                posX = rect.left;
+                posY = rect.top;
+                
+                // Fijar el modal para poder moverlo libremente
+                modalContent.style.position = 'fixed';
+                modalContent.style.left = posX + 'px';
+                modalContent.style.top = posY + 'px';
+                modalContent.style.margin = '0';
+                modalContent.style.transform = 'none';
+                
+                document.body.classList.add('arrastrando-modal');
+                e.preventDefault();
+            });
+            
+            document.addEventListener('mousemove', function(e) {
+                if (!arrastrando) return;
+                
+                const dx = e.clientX - startX;
+                const dy = e.clientY - startY;
+                
+                modalContent.style.left = (posX + dx) + 'px';
+                modalContent.style.top = (posY + dy) + 'px';
+            });
+            
+            document.addEventListener('mouseup', function() {
+                if (!arrastrando) return;
+                arrastrando = false;
+                document.body.classList.remove('arrastrando-modal');
+            });
+            
+            // Soporte para pantallas táctiles
+            modalHeader.addEventListener('touchstart', function(e) {
+                if (e.target.closest('.close-modal')) return;
+                
+                arrastrando = true;
+                const touch = e.touches[0];
+                startX = touch.clientX;
+                startY = touch.clientY;
+                
+                const rect = modalContent.getBoundingClientRect();
+                posX = rect.left;
+                posY = rect.top;
+                
+                modalContent.style.position = 'fixed';
+                modalContent.style.left = posX + 'px';
+                modalContent.style.top = posY + 'px';
+                modalContent.style.margin = '0';
+                modalContent.style.transform = 'none';
+                
+                document.body.classList.add('arrastrando-modal');
+                e.preventDefault();
+            }, { passive: false });
+            
+            document.addEventListener('touchmove', function(e) {
+                if (!arrastrando) return;
+                const touch = e.touches[0];
+                const dx = touch.clientX - startX;
+                const dy = touch.clientY - startY;
+                
+                modalContent.style.left = (posX + dx) + 'px';
+                modalContent.style.top = (posY + dy) + 'px';
+                e.preventDefault();
+            }, { passive: false });
+            
+            document.addEventListener('touchend', function() {
+                if (!arrastrando) return;
+                arrastrando = false;
+                document.body.classList.remove('arrastrando-modal');
+            });
+        }
+
+        // ============================================================
+        // RESETEAR POSICIÓN DEL MODAL AL CERRAR
+        // ============================================================
+        function resetearPosicionModal(modalId) {
+            const modalContent = document.querySelector(`#${modalId} .modal-content`);
+            if (!modalContent) return;
+            
+            // Quitar estilos inline que dejó el arrastre
+            modalContent.style.position = '';
+            modalContent.style.left = '';
+            modalContent.style.top = '';
+            modalContent.style.margin = '';
+            modalContent.style.transform = '';
+        }
+    </script>
+</body>
+</html>

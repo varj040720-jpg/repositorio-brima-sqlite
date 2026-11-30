@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BRIMA López - Sistema Multidisciplinario</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --fisio: #2e7d32;
+            --medicina: #1565c0;
+            --nutricion: #e65100;
+            --cupones: #f39c12;
+            --bg: #f0f4f8;
+            --text: #2c3e50;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body {
+            background: linear-gradient(135deg, #e8f5e9 0%, #e3f2fd 50%, #fff3e0 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 30px 20px;
+            color: var(--text);
+        }
+        .wrapper { max-width: 1100px; width: 100%; }
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .header h1 {
+            font-size: 2.4rem;
+            font-weight: 700;
+            color: #1a237e;
+            margin-bottom: 8px;
+        }
+        .header p {
+            font-size: 1.05rem;
+            color: #546e7a;
+        }
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 28px;
+        }
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 36px 28px;
+            text-align: center;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+            text-decoration: none;
+            color: inherit;
+            border-top: 5px solid transparent;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+        }
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 16px 40px rgba(0,0,0,0.14);
+        }
+        .card.fisio { border-top-color: var(--fisio); }
+        .card.medicina { border-top-color: var(--medicina); }
+        .card.nutricion { border-top-color: var(--nutricion); }
+        .card.cupones { border-top-color: var(--cupones); }
+        .card .icon {
+            width: 72px; height: 72px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.9rem;
+            color: white;
+        }
+        .card.fisio .icon { background: var(--fisio); }
+        .card.medicina .icon { background: var(--medicina); }
+        .card.nutricion .icon { background: var(--nutricion); }
+        .card.cupones .icon { background: var(--cupones); }
+        .card h2 { font-size: 1.35rem; font-weight: 600; }
+        .card p { font-size: 0.9rem; color: #78909c; line-height: 1.5; }
+        .card .btn-enter {
+            margin-top: 10px;
+            padding: 10px 22px;
+            border-radius: 8px;
+            font-weight: 500;
+            font-size: 0.95rem;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        .card.fisio .btn-enter { background: var(--fisio); }
+        .card.medicina .btn-enter { background: var(--medicina); }
+        .card.nutricion .btn-enter { background: var(--nutricion); }
+        .card.cupones .btn-enter { background: var(--cupones); }
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            font-size: 0.85rem;
+            color: #90a4ae;
+        }
+        @media (max-width: 600px) {
+            .header h1 { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="wrapper">
+        <div class="header">
+            <h1><i class="fa-solid fa-hospital"></i> BRIMA López</h1>
+            <p>Sistema de gestión multidisciplinario — Fisioterapia · Medicina · Nutrición</p>
+        </div>
+
+        <div class="cards">
+            <a href="fisio.html" class="card fisio">
+                <div class="icon"><i class="fa-solid fa-hand-holding-medical"></i></div>
+                <h2>Fisioterapia</h2>
+                <p>Expedientes, terapias, taller geriátrico, descuentos y cupones.</p>
+                <span class="btn-enter">Entrar <i class="fa-solid fa-arrow-right"></i></span>
+            </a>
+
+            <a href="medicina.html" class="card medicina">
+                <div class="icon"><i class="fa-solid fa-stethoscope"></i></div>
+                <h2>Medicina</h2>
+                <p>Consultas médicas, diagnósticos, tratamientos y control de pagos.</p>
+                <span class="btn-enter">Entrar <i class="fa-solid fa-arrow-right"></i></span>
+            </a>
+
+            <a href="nutricion.html" class="card nutricion">
+                <div class="icon"><i class="fa-solid fa-apple-whole"></i></div>
+                <h2>Nutrición</h2>
+                <p>Valoración antropométrica, IMC, planes alimenticios y seguimiento.</p>
+                <span class="btn-enter">Entrar <i class="fa-solid fa-arrow-right"></i></span>
+            </a>
+
+            <a href="cupones.html" class="card cupones">
+                <div class="icon"><i class="fa-solid fa-ticket"></i></div>
+                <h2>Cupones</h2>
+                <p>Registra folios, uno o varios servicios autorizados y caducidad para Fisio, Medicina y Nutrición.</p>
+                <span class="btn-enter">Entrar <i class="fa-solid fa-arrow-right"></i></span>
+            </a>
+
+            <a href="calendario.html" class="card" style="border-top-color:#00897b;">
+                <div class="icon" style="background:#00897b;"><i class="fa-solid fa-calendar-days"></i></div>
+                <h2>Calendario</h2>
+                <p>Ver citas por día en Fisio, Medicina y Nutrición: pacientes, terapias y costos.</p>
+                <span class="btn-enter" style="background:#00897b;">Entrar <i class="fa-solid fa-arrow-right"></i></span>
+            </a>
+
+            <a href="reportes.html" class="card" style="border-top-color:#6a1b9a;">
+                <div class="icon" style="background:#6a1b9a;"><i class="fa-solid fa-chart-line"></i></div>
+                <h2>Reportes</h2>
+                <p>Dinero cobrado y por cobrar por día, mes o rango de fechas en los tres módulos.</p>
+                <span class="btn-enter" style="background:#6a1b9a;">Entrar <i class="fa-solid fa-arrow-right"></i></span>
+            </a>
+        </div>
+
+        <div class="footer">
+            BRIMA López &mdash; Expediente clínico multidisciplinario
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,34 @@
+BRIMA López — versión con SQLite
+=================================
+
+CAMBIO REALIZADO
+- La página ahora usa SQLite mediante PDO_SQLITE en lugar de MySQL.
+- La base de datos lista está en backend/brima_lopez.sqlite.
+- Se conservaron los registros del respaldo original de brima_lopez.sql para fisioterapia, servicios de fisioterapia, relaciones y cupones.
+- Se agregaron las tablas y servicios iniciales de Medicina y Nutrición.
+- Las tres áreas usan el mismo archivo SQLite, así que los datos que se registren se guardan en esa base de datos compartida.
+
+CÓMO EJECUTAR EN XAMPP
+1. Descomprime la carpeta BrimaLopez-pagina-v2 dentro de C:\xampp\htdocs\
+2. Comprueba que PHP tenga habilitada la extensión pdo_sqlite (y sqlite3) en php.ini. En XAMPP, abre el panel de control > Apache > Config > PHP (php.ini), busca `;extension=pdo_sqlite` y `;extension=sqlite3`, y quita el punto y coma si están comentadas. Reinicia Apache.
+3. Abre en el navegador:
+   http://localhost/BrimaLopez-pagina-v2/index.html
+4. No abras los archivos con doble clic / file://; PHP necesita Apache para responder a las peticiones fetch.
+5. Si aparece un error de permisos, permite que Apache/PHP escriba en la carpeta backend. SQLite puede necesitar escribir también archivos temporales al lado de la base.
+
+IMPORTANTE
+- No necesitas crear una base en phpMyAdmin ni iniciar MySQL para esta versión.
+- Haz una copia de seguridad de backend/brima_lopez.sqlite antes de mover o editar registros.
+- El respaldo original bds respaldos/brima_lopez.sql se conserva sin cambios.
+- La base SQLite contiene los registros incluidos en ese respaldo, no datos que no estuvieran en el archivo SQL original.
+- Si el navegador muestra errores JSON, revisa que Apache esté activo y que la extensión PDO_SQLITE esté habilitada.
+
+Archivos
+- backend/conexion.php: conexión PDO SQLite compartida.
+- backend/brima_lopez.sqlite: base de datos con registros existentes y servicios de ejemplo de Medicina/Nutrición.
+- sql/esquema_sqlite.sql: esquema y datos iniciales de la base SQLite.
+
+CORRECCIÓN DE NUTRICIÓN
+- Se agregó la columna servicio_descuento_id a backend/brima_lopez.sqlite.
+- El código de nutrición guarda ese campo cuando registra o modifica pacientes con cupón.
+- Si ya tienes otra copia de la base de datos, respáldala antes de actualizarla; la migración está en sql/migracion_nutricion_servicio_descuento.sql y solo se ejecuta si la columna aún no existe.

@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BRIMA - Calendario de citas</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Poppins',sans-serif; }
+        body { background:#f0f4f8; color:#2c3e50; padding:20px; min-height:100vh; }
+        .container { max-width:1100px; margin:0 auto; }
+        .nav { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+        .nav a { padding:6px 14px; border-radius:6px; text-decoration:none; font-size:13px; font-weight:500; color:white; }
+        h1 { font-size:1.5rem; color:#1a237e; margin-bottom:8px; }
+        .hint { font-size:13px; color:#607d8b; margin-bottom:16px; }
+        .card { background:white; border-radius:12px; padding:20px; box-shadow:0 4px 16px rgba(0,0,0,.06); margin-bottom:20px; }
+        .toolbar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:16px; }
+        .toolbar select, .toolbar button { padding:8px 12px; border-radius:6px; border:1px solid #ced4da; font-size:14px; }
+        .toolbar button { background:#00897b; color:white; border:none; cursor:pointer; font-weight:500; }
+        .cal-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; }
+        .cal-head { text-align:center; font-size:12px; font-weight:600; color:#78909c; padding:6px; }
+        .cal-day { min-height:72px; border:1px solid #e0e0e0; border-radius:8px; padding:6px; background:#fafafa; cursor:pointer; transition:.15s; }
+        .cal-day:hover { background:#e0f2f1; }
+        .cal-day.other { opacity:.35; cursor:default; }
+        .cal-day.today { border-color:#00897b; box-shadow:0 0 0 2px rgba(0,137,123,.25); }
+        .cal-day.selected { background:#b2dfdb; }
+        .cal-day .num { font-weight:600; font-size:13px; }
+        .cal-day .badge { display:inline-block; margin-top:4px; background:#00897b; color:white; font-size:10px; padding:2px 6px; border-radius:10px; }
+        .day-panel h2 { font-size:1.1rem; margin-bottom:8px; }
+        .day-summary { display:flex; gap:16px; flex-wrap:wrap; margin-bottom:12px; font-size:13px; }
+        .day-summary span { background:#f5f5f5; padding:6px 12px; border-radius:6px; }
+        table { width:100%; border-collapse:collapse; font-size:13px; }
+        th, td { padding:8px 10px; text-align:left; border-bottom:1px solid #ecf0f1; }
+        th { background:#f8f9fa; color:#546e7a; }
+        .area-fisio { color:#2e7d32; }
+        .area-med { color:#1565c0; }
+        .area-nut { color:#e65100; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="nav">
+        <a href="index.html" style="background:#546e7a;"><i class="fa-solid fa-house"></i> Inicio</a>
+        <a href="fisio.html" style="background:#2e7d32;">Fisio</a>
+        <a href="medicina.html" style="background:#1565c0;">Medicina</a>
+        <a href="nutricion.html" style="background:#e65100;">Nutrición</a>
+        <a href="calendario.html" style="background:#00897b;"><i class="fa-solid fa-calendar"></i> Calendario</a>
+        <a href="reportes.html" style="background:#6a1b9a;"><i class="fa-solid fa-chart-line"></i> Reportes</a>
+    </div>
+    <h1><i class="fa-solid fa-calendar-days"></i> Calendario de citas</h1>
+    <p class="hint" id="horarioHint">Fisio: solo 2 bloques por día → 16:00–17:00 (4–5 pm) y 17:00–18:00 (5–6 pm). Medicina y Nutrición: 9:30–18:00 (por llegada).</p>
+
+    <div class="card">
+        <div class="toolbar">
+            <select id="area" onchange="cargarYRender()">
+                <option value="fisioterapia">Fisioterapia</option>
+                <option value="medicina">Medicina</option>
+                <option value="nutricion">Nutrición</option>
+            </select>
+            <button type="button" onclick="mesAnterior()"><i class="fa-solid fa-chevron-left"></i></button>
+            <strong id="mesLabel" style="min-width:140px;text-align:center;"></strong>
+            <button type="button" onclick="mesSiguiente()"><i class="fa-solid fa-chevron-right"></i></button>
+            <button type="button" onclick="irHoy()" style="background:#546e7a;">Hoy</button>
+        </div>
+        <div class="cal-grid" id="calHead"></div>
+        <div class="cal-grid" id="calBody" style="margin-top:4px;"></div>
+    </div>
+
+    <div class="card day-panel" id="dayPanel">
+        <h2 id="dayTitle">Selecciona un día</h2>
+        <div class="day-summary" id="daySummary"></div>
+        <div style="overflow-x:auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Hora</th><th>Paciente</th><th>Servicios / Terapias</th>
+                        <th>Costo</th><th>Pagó</th><th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody id="dayBody">
+                    <tr><td colspan="6" style="text-align:center;color:#7f8c8d;">Elige un día en el calendario</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<script>
+let anio, mes; // mes 0-11
+let citas = [];
+let selectedDate = null;
+
+const endpoints = {
+    fisioterapia: 'backend/fisio.php?action=listar',
+    medicina: 'backend/medicina.php?action=listar',
+    nutricion: 'backend/nutricion.php?action=listar'
+};
+const hints = {
+    fisioterapia: 'Fisioterapia: solo 2 bloques → 16:00–17:00 (4–5 pm) y 17:00–18:00 (5–6 pm). Un bloque = un paciente.',
+    medicina: 'Medicina: atención de 9:30 a 18:00. Se registra a quien vaya llegando. No se duplica la misma hora exacta.',
+    nutricion: 'Nutrición: atención de 9:30 a 18:00 (como Medicina). No se duplica la misma hora exacta.'
+};
+
+function init() {
+    const d = new Date();
+    anio = d.getFullYear();
+    mes = d.getMonth();
+    document.getElementById('calHead').innerHTML = ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom']
+        .map(x => `<div class="cal-head">${x}</div>`).join('');
+    cargarYRender();
+}
+
+function mesAnterior() { mes--; if (mes < 0) { mes = 11; anio--; } cargarYRender(); }
+function mesSiguiente() { mes++; if (mes > 11) { mes = 0; anio++; } cargarYRender(); }
+function irHoy() {
+    const d = new Date();
+    anio = d.getFullYear(); mes = d.getMonth();
+    selectedDate = d.toISOString().slice(0,10);
+    cargarYRender();
+}
+
+function money(n) { return '$' + Number(n||0).toFixed(2); }
+
+function cargarYRender() {
+    const area = document.getElementById('area').value;
+    document.getElementById('horarioHint').textContent = hints[area] || '';
+    const nombres = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+    document.getElementById('mesLabel').textContent = nombres[mes] + ' ' + anio;
+
+    fetch(endpoints[area])
+        .then(r => r.json())
+        .then(res => {
+            citas = (res.status === 'success' && res.data) ? res.data : [];
+            renderCal();
+            if (selectedDate) mostrarDia(selectedDate);
+        })
+        .catch(() => { citas = []; renderCal(); });
+}
+
+function citasPorFecha(fecha) {
+    return citas.filter(c => (c.fecha || '').slice(0,10) === fecha);
+}
+
+function renderCal() {
+    const first = new Date(anio, mes, 1);
+    let startDow = first.getDay(); // 0 dom
+    startDow = startDow === 0 ? 6 : startDow - 1; // lunes=0
+    const daysInMonth = new Date(anio, mes + 1, 0).getDate();
+    const prevDays = new Date(anio, mes, 0).getDate();
+    const today = new Date().toISOString().slice(0,10);
+
+    let html = '';
+    // días mes anterior
+    for (let i = 0; i < startDow; i++) {
+        const d = prevDays - startDow + i + 1;
+        html += `<div class="cal-day other"><div class="num">${d}</div></div>`;
+    }
+    for (let d = 1; d <= daysInMonth; d++) {
+        const fecha = anio + '-' + String(mes+1).padStart(2,'0') + '-' + String(d).padStart(2,'0');
+        const n = citasPorFecha(fecha).length;
+        let cls = 'cal-day';
+        if (fecha === today) cls += ' today';
+        if (fecha === selectedDate) cls += ' selected';
+        html += `<div class="${cls}" onclick="mostrarDia('${fecha}')">
+            <div class="num">${d}</div>
+            ${n ? `<span class="badge">${n} cita${n>1?'s':''}</span>` : ''}
+        </div>`;
+    }
+    // relleno
+    const totalCells = startDow + daysInMonth;
+    const rem = (7 - (totalCells % 7)) % 7;
+    for (let i = 1; i <= rem; i++) {
+        html += `<div class="cal-day other"><div class="num">${i}</div></div>`;
+    }
+    document.getElementById('calBody').innerHTML = html;
+}
+
+function serviciosTexto(c) {
+    if (c.servicios) return c.servicios;
+    if (c.servicios_detalle && c.servicios_detalle.length) {
+        return c.servicios_detalle.map(s => s.nombre || s.fisioterapia || '').join(', ');
+    }
+    return '—';
+}
+
+function mostrarDia(fecha) {
+    selectedDate = fecha;
+    renderCal();
+    const lista = citasPorFecha(fecha).sort((a,b) => String(a.hora||'').localeCompare(String(b.hora||'')));
+    const [y,m,d] = fecha.split('-');
+    document.getElementById('dayTitle').textContent = `Citas del ${d}/${m}/${y}`;
+
+    let totalCosto = 0, totalPago = 0;
+    lista.forEach(c => {
+        totalCosto += parseFloat(c.precio_pagar) || 0;
+        totalPago += parseFloat(c.pago) || 0;
+    });
+    document.getElementById('daySummary').innerHTML = `
+        <span><strong>${lista.length}</strong> cita(s)</span>
+        <span>Costo total: <strong>${money(totalCosto)}</strong></span>
+        <span>Cobrado: <strong>${money(totalPago)}</strong></span>
+    `;
+
+    const tb = document.getElementById('dayBody');
+    if (!lista.length) {
+        tb.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#7f8c8d;">Sin citas este día</td></tr>';
+        return;
+    }
+    tb.innerHTML = lista.map(c => `<tr>
+        <td>${(c.hora||'').toString().slice(0,5)}</td>
+        <td>${c.nombre||''}</td>
+        <td>${serviciosTexto(c)}</td>
+        <td>${money(c.precio_pagar)}</td>
+        <td>${money(c.pago)}</td>
+        <td>${c.asistio||''}</td>
+    </tr>`).join('');
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>

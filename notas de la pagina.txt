@@ -1,0 +1,10 @@
+http://localhost/BrimaLopez-pagina/index.html
+versión xampp portable en usb.
+
+MÓDULOS:
+- index.html          → Dashboard principal (Fisio / Medicina / Nutrición)
+- fisio.html          → Pacientes de Fisioterapia (tablas existentes)
+- medicina.html       → Pacientes de Medicina (tablas nuevas)
+- nutricion.html      → Pacientes de Nutrición (tablas nuevas)
+
+  sql/crear_tablas_medicina_nutricion.sql
